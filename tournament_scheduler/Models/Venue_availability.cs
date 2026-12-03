@@ -1,8 +1,8 @@
 ﻿namespace tournament_scheduler.Models
 {
-    public class VenueAvailability
+    public class Venue_availability
     {
-        public VenueAvailability(DateTime available_from, DateTime available_until)
+        public Venue_availability(DateTime available_from, DateTime available_until)
         {
             //availability_id = 0;
             this.available_from = available_from;

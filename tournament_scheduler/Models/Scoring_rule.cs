@@ -1,8 +1,8 @@
 ﻿namespace tournament_scheduler.Models
 {
-    public class ScoringRule
+    public class Scoring_rule
     {
-        public ScoringRule(string point_name, int point_value)
+        public Scoring_rule(string point_name, int point_value)
         {
             this.point_name = point_name;
             this.point_value = point_value;

@@ -1,8 +1,8 @@
 ﻿namespace tournament_scheduler.Models
 {
-    public class ErrorDto
+    public class error_dto
     {
-        public ErrorDto()
+        public error_dto()
         {
             ErrorMessage = string.Empty;
             Valid = true;

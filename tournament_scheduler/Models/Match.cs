@@ -1,8 +1,8 @@
 ﻿namespace tournament_scheduler.Models
 {
-    public class Match
+    public class match
     {
-        public Match()
+        public match()
         {
             match_id = 0;
             home_team_id = 0;

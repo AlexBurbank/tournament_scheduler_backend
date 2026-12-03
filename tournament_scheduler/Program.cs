@@ -1,8 +1,12 @@
+using tournament_scheduler.DatabaseLayer;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
+
+builder.Services.AddScoped<IDb, Db>();
 
 var app = builder.Build();
 

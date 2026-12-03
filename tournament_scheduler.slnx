@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="tournament_scheduler/tournament_scheduler.csproj" />
+  <Project Path="tournament_scheduler_tests/TournamentSchedulerTests.csproj" Id="105f6fc7-54f3-4075-9230-5f7d634bad28" />
 </Solution>

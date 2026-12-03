@@ -1,0 +1,10 @@
+/* Visual Studio Settings File */
+{
+  "environment.terminal.profiles+defaultItemIndex": 0,
+  "textEditor.codeCompletions.general.codeCompletionsProviders": [
+    "copilot-completions",
+    "copilot-nes",
+    "intellicode"
+  ],
+  "textEditor.codeCompletions.general.codeCompletionsInvocation": "auto"
+}

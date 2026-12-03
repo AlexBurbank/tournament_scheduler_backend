@@ -1,8 +1,8 @@
-﻿namespace tournament_scheduler.Models
+﻿namespace tournament_scheduler.Models.Responses
 {
-    public class GetTournamentTeamsResponse
+    public class Get_tournament_teams_response
     {
-        public GetTournamentTeamsResponse()
+        public Get_tournament_teams_response()
         {
             tournament_id = 0;
             teams = new List<Team>();
