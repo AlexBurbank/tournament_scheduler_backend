@@ -1,4 +1,6 @@
 using tournament_scheduler.DatabaseLayer;
+using tournament_scheduler.Interfaces;
+using tournament_scheduler.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -6,7 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 
-builder.Services.AddScoped<IDb, Db>();
+builder.Services.AddScoped<ITournament_scheduler_services, Tournament_scheduler_services>();
 
 var app = builder.Build();
 

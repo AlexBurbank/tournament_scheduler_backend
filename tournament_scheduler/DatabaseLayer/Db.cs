@@ -111,7 +111,7 @@ namespace tournament_scheduler.DatabaseLayer
             var availability = new List<Venue_availability>();
             var start_date = DateTime.MinValue;
             var end_date = DateTime.MinValue;
-            var databaseLines = new List<(string, DateTime, DateTime)>();
+            var databaseLines = new List<(int, string, DateTime, DateTime)>();
 
             var conn = new NpgsqlConnection(conn_string);
 
@@ -135,28 +135,32 @@ namespace tournament_scheduler.DatabaseLayer
 
                 while (await venue_info_reader.ReadAsync())
                 {
-                    //venue_id = venue_info_reader.GetInt32(0);
+                    venue_id = venue_info_reader.GetInt32(0);
                     venue_name_entry = venue_info_reader.GetString(0);
                     start_date = venue_info_reader.GetDateTime(1);
                     end_date = venue_info_reader.GetDateTime(2);
 
-                    databaseLines.Add((venue_name_entry, start_date, end_date));
+                    databaseLines.Add((venue_id, venue_name_entry, start_date, end_date));
                 }
 
                 var grouped_database_lines = databaseLines.GroupBy(line => line.Item1).ToList(); // returns a list of groups grouped by venue name
 
                 foreach (var group in grouped_database_lines)
                 {
-                    var venue_name = group.Key;
-                    var tournament_venue = new Tournament_venue(venue_name);
-                    tournament_venue.availability = group.Select(line => new Venue_availability(line.Item2, line.Item3)).ToList(); // adds just the star_date and end_date from the group
+                    venue_id = group.Key;
+                    var venue_name = group.Select(line => line.Item2).ToList()[0]; // adds just the star_date and end_date from the group
+                    var tournament_venue = new Tournament_venue(venue_id, venue_name)
+                    {
+                        availability = group.Select(line => new Venue_availability(line.Item3, line.Item4)).ToList() // adds just the star_date and end_date from the group
+                    };
+
                     get_venues_response.venues.Add(tournament_venue);
                 }
 
-                foreach (var (name, startDate, endDate) in databaseLines)
+                foreach (var (id, name, startDate, endDate) in databaseLines)
                 {
                     availability.Add(new Venue_availability(startDate, endDate));
-                    var tournament_venue = new Tournament_venue(name);
+                    var tournament_venue = new Tournament_venue(id, name);
                     get_venues_response.venues.Add(tournament_venue);
 
                     i++;
