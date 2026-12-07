@@ -15,9 +15,14 @@ namespace tournament_scheduler.Services
         {
             var all_games = new List<List<List<(int, int)>>>();
 
-            for (int i = 0; i < teams.Count; i++)
+            for (var i = 0; i < teams.Count; i++)
             {
-                for (int j = 0; j < teams[i].Count; j++) // Division count in each age group
+                all_games.Add(new List<List<(int, int)>>());
+            }
+
+            for (var i = 0; i < teams.Count; i++)
+            {
+                for (var j = 0; j < teams[i].Count; j++) // Division count in each age group
                 {
                     var division_matchups = _game_helper_service.create_games_for_division(teams[i][j]);
 

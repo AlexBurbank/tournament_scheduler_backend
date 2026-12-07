@@ -80,6 +80,7 @@ namespace tournament_scheduler.Services
             {
                 if (game.home_team_id == 0)
                 {
+                    // No slot assignments so jump out
                     break;
                 }
 
@@ -92,7 +93,7 @@ namespace tournament_scheduler.Services
                 }
             }
 
-            DateTime latest_end_time = new DateTime(1, 1, 2000);
+            DateTime latest_end_time = new DateTime(2000, 1, 1);
             foreach (var game in teamGames)
             {
                 if (game.end_time.CompareTo(latest_end_time) > 0) // current game time is later than latest_end_time
