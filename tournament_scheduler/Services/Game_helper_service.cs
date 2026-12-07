@@ -4,14 +4,9 @@ namespace tournament_scheduler.Services
 {
     public class Game_helper_service : IGame_helper_service
     {
-        private readonly Common_helper_service _common_helper_service;
-        public Game_helper_service(Common_helper_service common_helper_service)
-        {
-            _common_helper_service = common_helper_service;
-        }
-
         public List<(int, int)> create_games_for_division(List<int> teams)
         {
+            // A divisions worth of teams is being passed in and we want to create matchups for that division
             if (teams == null)
             {
                 throw new Exception("teams cannot be empty");
@@ -22,23 +17,42 @@ namespace tournament_scheduler.Services
                 throw new Exception("There must be at least 2 teams");
             }
 
-            List<string> tempTeamOrder = new List<string>();
-            var schedule = new List<(int, int)>();
+            List<int> tempTeamOrder = new List<int>();
+            var matchups = new List<(int, int)>();
 
             if (teams.Count == 5)
             {
-                schedule.AddRange(new List<(int, int)> { (3, 5), (1, 2), (4, 5), (1, 3), (2, 4), (5, 1), (2, 3), (4, 1), (2, 5), (3, 4) }); // A very efficient schedule for 5 teams that have to all play each other
+                matchups.AddRange(new List<(int, int)> { 
+                    (teams[3 - 1], teams[5 - 1]), 
+                    (teams[1 - 1], teams[2 - 1]), 
+                    (teams[4 - 1], teams[5 - 1]), 
+                    (teams[1 - 1], teams[3 - 1]), 
+                    (teams[2 - 1], teams[4 - 1]), 
+                    (teams[5 - 1], teams[1 - 1]), 
+                    (teams[2 - 1], teams[3 - 1]), 
+                    (teams[4 - 1], teams[1 - 1]), 
+                    (teams[2 - 1], teams[5 - 1]), 
+                    (teams[3 - 1], teams[4 - 1]) }); // A very efficient schedule for 5 teams that have to all play each other
             }
-
-            for (int i = 0; i < teams.Count; i++)
+            else if (teams.Count == 4)
             {
-                tempTeamOrder = _common_helper_service.rotateArray(tempTeamOrder);
-
-                List<(int, int)> round = _common_helper_service.createRound(tempTeamOrder);
-                schedule.AddRange(round);
+                matchups.AddRange(new List<(int, int)> { 
+                    (teams[1 - 1], teams[2 - 1]), 
+                    (teams[3 - 1], teams[4 - 1]), 
+                    (teams[1 - 1], teams[3 - 1]), 
+                    (teams[2 - 1], teams[4 - 1]), 
+                    (teams[1 - 1], teams[4 - 1]), 
+                    (teams[2 - 1], teams[3 - 1]) });
             }
+            else if (teams.Count == 3)
+            {
+                matchups.AddRange(new List<(int, int)> { 
+                    (teams[1 - 1], teams[2 - 1]), 
+                    (teams[1 - 1], teams[3 - 1]), 
+                    (teams[2 - 1], teams[3 - 1]) });
+            }    
 
-            return schedule;
+            return matchups;
         }
     }
 }

@@ -1,4 +1,6 @@
-﻿using tournament_scheduler.Interfaces;
+﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
+using System.Numerics;
+using tournament_scheduler.Interfaces;
 
 namespace tournament_scheduler.Services
 {
@@ -17,9 +19,9 @@ namespace tournament_scheduler.Services
             {
                 for (int j = 0; j < teams[i].Count; j++) // Division count in each age group
                 {
-                    var division_schedule = _game_helper_service.create_games_for_division(teams[i][j]);
+                    var division_matchups = _game_helper_service.create_games_for_division(teams[i][j]);
 
-                    all_games[i].Add(division_schedule);
+                    all_games[i].Add(division_matchups);
                 }
             }
 
@@ -28,7 +30,8 @@ namespace tournament_scheduler.Services
 
         public List<(int, int)> interweaveGames(List<List<List<(int, int)>>> games)
         {
-            var schedule = new List<(int, int)>();
+            var tentitive_schedule = new List<(int, int)>();
+            int numGames = 0;
 
             for (int i = 0; i < games.Count; i++)
             {
@@ -36,12 +39,38 @@ namespace tournament_scheduler.Services
                 {
                     for (int k = 0; k < games[i][j].Count; k++) // Match count in each division
                     {
-                        schedule.Add(games[k][j][i]); // Interweaving of games
+                        numGames++;
                     }
                 }
             }
 
-            return schedule;
+            for (int i = 0; i < numGames; i++)
+            {
+                tentitive_schedule.Add((0, 0));
+            }
+
+            List<List<(int, int)>> divisions = new List<List<(int, int)>>();
+
+            foreach (var ageGroup in games)
+            {
+                foreach (var division in ageGroup)
+                {
+                    divisions.AddRange(division);
+                }
+            }
+
+            for (int divisionNum = 0; divisionNum < divisions.Count; divisionNum++)
+            {
+                var division = divisions[divisionNum];
+                for (int matchNumInDivision = 0; matchNumInDivision < division.Count; matchNumInDivision++)
+                {
+                    tentitive_schedule[divisionNum + (matchNumInDivision * divisions.Count)] = division[matchNumInDivision];
+                }
+            }
+
+            var schedule = new List<(int, int)>();
+
+            return tentitive_schedule;
         }
     }
 }
