@@ -65,11 +65,11 @@ namespace tournament_scheduler.Controllers
 
         [HttpPost]
         [Route("{tournament_id}/schedule")]
-        public ObjectResult createSchedule([FromRoute] int tournament_id, [FromBody] Create_tournament_request tournament_details)
+        public async Task<ObjectResult> createSchedule([FromRoute] int tournament_id, [FromBody] Create_tournament_request tournament_details)
         {
             try
             {
-                var schedule = _tournament_scheduler_services.create_Schedule(tournament_id, tournament_details);
+                var schedule = await _tournament_scheduler_services.create_Schedule(tournament_id, tournament_details);
 
                 return StatusCode(200, schedule);
             }

@@ -5,9 +5,9 @@ namespace tournament_scheduler.Services
 {
     public class Team_distributor_service : ITeam_distributor_service
     {
-        private readonly Team_distributor_helper_service _team_distributor_helper_service;
+        private readonly ITeam_distributor_helper_service _team_distributor_helper_service;
 
-        public Team_distributor_service(Team_distributor_helper_service team_Distributor_Helper_Service)
+        public Team_distributor_service(ITeam_distributor_helper_service team_Distributor_Helper_Service)
         {
             _team_distributor_helper_service = team_Distributor_Helper_Service;
         }
