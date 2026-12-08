@@ -149,7 +149,7 @@ namespace TournamentSchedulerTests.UnitTests.Services
             get_Tournament_Teams_Response.teams.Add(new Team(15, "C", 21, "AA", "something@example.com", 324, "12 - 13", 1, "AA"));
             get_Tournament_Teams_Response.teams.Add(new Team(16, "D", 21, "AA", "something@example.com", 324, "12 - 13", 1, "AA"));
 
-            _db.Setup(c => c.getRegisteredTeams()).ReturnsAsync(get_Tournament_Teams_Response);
+            _db.Setup(c => c.getRegisteredTeams(1)).ReturnsAsync(get_Tournament_Teams_Response);
 
             Get_venues_response get_Venues_Response = new Get_venues_response();
             var tournament_venue1 = new Tournament_venue(51, "BA");
@@ -191,7 +191,7 @@ namespace TournamentSchedulerTests.UnitTests.Services
                 tournament_venue5,
                 tournament_venue6,
             };
-            _db.Setup(c => c.getTournamentVenueInfo()).ReturnsAsync(get_Venues_Response);
+            _db.Setup(c => c.getTournamentVenueInfo(1)).ReturnsAsync(get_Venues_Response);
 
             Create_tournament_request create_Tournament_Request = new Create_tournament_request();
             create_Tournament_Request.Team_ids = new List<int>()
@@ -216,7 +216,7 @@ namespace TournamentSchedulerTests.UnitTests.Services
                 15,
             }.ToArray();
 
-            var result = schedule_Creation_Services.create_schedule(create_Tournament_Request);
+            var result = schedule_Creation_Services.create_schedule(1, create_Tournament_Request);
 
             Assert.Equal(1, 1);
         }
