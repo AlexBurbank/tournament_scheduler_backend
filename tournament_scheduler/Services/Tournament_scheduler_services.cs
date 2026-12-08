@@ -59,7 +59,7 @@ namespace tournament_scheduler.Services
             await _db.DeleteTournament(tournament_id);
         }
 
-        public async Task<List<Game>> create_Schedule(int tournament_id, Create_tournament_request tournament_details)
+        public async Task<Create_schedule_response> create_Schedule(int tournament_id, Create_tournament_request tournament_details)
         {
             IList<(int, int)> team_combinations = new List<(int, int)>(); // tuple of team IDs for each match
 
@@ -71,16 +71,7 @@ namespace tournament_scheduler.Services
 
             var schedule = await _schedule_Creation_Services.create_schedule(tournament_details); // TODO: This is a placeholder for now, but will be changed to the actual matches in the future
 
-            List<Venue_availability> venue_availabilities;
-            List<List<List<int>>> matches;
-            await _db.putSchedule(tournament_id, schedule);
-            //var enough_venue_time = _validation_Services.enoughVenueTime(tentitive_schedule, venue_availabilities, tournament_details.Venue_ids, matches, );
-            //if (!enough_venue_time)
-            //{
-            //    throw new Exception("Not enough venue time available for the tournament.");
-            //}
-
-            return schedule;
+            return new Create_schedule_response(tournament_id, "Schedule created successfully", schedule.Count, schedule);
         }
     }
 }

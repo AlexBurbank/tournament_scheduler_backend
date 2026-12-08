@@ -6,7 +6,7 @@ namespace tournament_scheduler.Interfaces
 {
     public interface ITournament_scheduler_services
     {
-        Task<List<Game>> create_Schedule(int tournament_id, Create_tournament_request tournament_details);
+        Task<Create_schedule_response> create_Schedule(int tournament_id, Create_tournament_request tournament_details);
         Task<Edit_team_response> editTeam(int team_id, Edit_team_request edit_Team_Request);
         Task<Tournament_info> getTournamentInfo();
         Task<Get_tournament_teams_response> getTournamentTeams(int tournament_id);
