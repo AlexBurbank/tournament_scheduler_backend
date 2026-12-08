@@ -80,7 +80,7 @@ namespace tournament_scheduler.Services
             var venueInfo = await _db.getTournamentVenueInfo(tournament_id)
                 ?? throw new KeyNotFoundException("Tournament not found.");
             var tentitive_schedule = _venue_Services.lay_games_out_into_venues(venueInfo.venues, matchups, tournament_details.Schedule_settings.buffer_minutes); // comes from details
-            var schedule = _schedule_populator_service.populate_schedule_with_teams(tentitive_schedule, matchups);
+            (var schedule, var issues) = _schedule_populator_service.populate_schedule_with_teams(tentitive_schedule, matchups);
 
             return schedule;
         }

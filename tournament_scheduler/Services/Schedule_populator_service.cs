@@ -14,7 +14,7 @@ namespace tournament_scheduler.Services
             _validation_Services = validation_Services;
         }
 
-        public List<Game> populate_schedule_with_teams(List<Game> tentativeSchedule, List<(int, int)> matchups)
+        public (List<Game>, List<(int, int)>) populate_schedule_with_teams(List<Game> tentativeSchedule, List<(int, int)> matchups)
         {
             var masterMatchupsList = matchups;
             var slots = tentativeSchedule; // Slots we have to fill
@@ -39,6 +39,10 @@ namespace tournament_scheduler.Services
                     {
                         // Make decision whether to work issues list or main list because issues exist in issues list
                         workingMasterMatchListNow = false;
+                    }
+                    else if (currentMatchupIndex >= masterMatchupsList.Count)
+                    {
+                        break;
                     }
 
                     if (workingMasterMatchListNow)
@@ -65,6 +69,7 @@ namespace tournament_scheduler.Services
                                 {
                                     // There is a validation issue with the above matchup - cannot add to slot
                                     issues.Add(masterMatchupsList[remainMatchesIndex]);
+                                    currentMatchupIndex++;
                                 }
                                 else
                                 {
@@ -113,7 +118,7 @@ namespace tournament_scheduler.Services
                             // We need to check if the slot was filled
                             if (slots[i].home_team_id == 0)
                             {
-                                // not filled, need to swith to master list
+                                // not filled, need to switch to master list
                                 for (var current_master_index = currentMatchupIndex; current_master_index < masterMatchupsList.Count; current_master_index++)
                                 {
                                     // Go back to working master list at current index to try to fill the empty slot
@@ -124,6 +129,7 @@ namespace tournament_scheduler.Services
                                     {
                                         // There is a validation issue with the above matchup - cannot add to slot
                                         issues.Add(masterMatchupsList[current_master_index]);
+                                        currentMatchupIndex++;
                                     }
                                     else
                                     {
@@ -150,7 +156,7 @@ namespace tournament_scheduler.Services
                 }
             }
 
-            return slots;
+            return (slots, issues);
         }
     }
 }
