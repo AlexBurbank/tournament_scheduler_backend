@@ -31,22 +31,23 @@ namespace TournamentSchedulerTests.UnitTests.Services
 
 
             Get_tournament_teams_response get_Tournament_Teams_Response = new Get_tournament_teams_response();
-            get_Tournament_Teams_Response.teams.Add(new Team(1, "A", 21, "AA", 321, "12 - 13", 1, "AAAA"));
-            get_Tournament_Teams_Response.teams.Add(new Team(2, "B", 21, "AA", 321, "12 - 13", 1, "AAAA"));
-            get_Tournament_Teams_Response.teams.Add(new Team(3, "C", 21, "AA", 321, "12 - 13", 1, "AAAA"));
-            get_Tournament_Teams_Response.teams.Add(new Team(4, "D", 21, "AA", 321, "12 - 13", 1, "AAAA"));
-            get_Tournament_Teams_Response.teams.Add(new Team(5, "A", 21, "AA", 322, "12 - 13", 1, "AAAA"));
-            get_Tournament_Teams_Response.teams.Add(new Team(6, "B", 21, "AA", 322, "12 - 13", 1, "AAAA"));
-            get_Tournament_Teams_Response.teams.Add(new Team(7, "C", 21, "AA", 322, "12 - 13", 1, "AAAA"));
-            get_Tournament_Teams_Response.teams.Add(new Team(8, "D", 21, "AA", 322, "12 - 13", 1, "AAAA"));
-            get_Tournament_Teams_Response.teams.Add(new Team(9, "A", 21, "AA", 323, "12 - 13", 1, "AAAA"));
-            get_Tournament_Teams_Response.teams.Add(new Team(10, "B", 21, "AA", 323, "12 - 13", 1, "AAAA"));
-            get_Tournament_Teams_Response.teams.Add(new Team(11, "C", 21, "AA", 323, "12 - 13", 1, "AAAA"));
-            get_Tournament_Teams_Response.teams.Add(new Team(12, "D", 21, "AA", 323, "12 - 13", 1, "AAAA"));
-            get_Tournament_Teams_Response.teams.Add(new Team(13, "A", 21, "AA", 324, "12 - 13", 1, "AAAA"));
-            get_Tournament_Teams_Response.teams.Add(new Team(14, "B", 21, "AA", 324, "12 - 13", 1, "AAAA"));
-            get_Tournament_Teams_Response.teams.Add(new Team(15, "C", 21, "AA", 324, "12 - 13", 1, "AAAA"));
-            get_Tournament_Teams_Response.teams.Add(new Team(16, "D", 21, "AA", 324, "12 - 13", 1, "AAAA"));
+            get_Tournament_Teams_Response.teams.Add(new Team(1, "A", 21, "AA", "something@example.com", 321, "12 - 13", 1, "AA"));
+            get_Tournament_Teams_Response.teams.Add(new Team(2, "B", 21, "AA", "something@example.com", 321, "12 - 13", 1, "AA"));
+            get_Tournament_Teams_Response.teams.Add(new Team(3, "C", 21, "AA", "something@example.com", 321, "12 - 13", 1, "AA"));
+            get_Tournament_Teams_Response.teams.Add(new Team(4, "D", 21, "AA", "something@example.com", 321, "12 - 13", 1, "AA"));
+            get_Tournament_Teams_Response.teams.Add(new Team(5, "A", 21, "AA", "something@example.com", 322, "12 - 13", 1, "AA"));
+            get_Tournament_Teams_Response.teams.Add(new Team(6, "B", 21, "AA", "something@example.com", 322, "12 - 13", 1, "AA"));
+            get_Tournament_Teams_Response.teams.Add(new Team(7, "C", 21, "AA", "something@example.com", 322, "12 - 13", 1, "AA"));
+            get_Tournament_Teams_Response.teams.Add(new Team(8, "D", 21, "AA", "something@example.com", 322, "12 - 13", 1, "AA"));
+            get_Tournament_Teams_Response.teams.Add(new Team(9, "A", 21, "AA", "something@example.com", 323, "12 - 13", 1, "AA"));
+            get_Tournament_Teams_Response.teams.Add(new Team(10, "B", 21, "AA", "something@example.com", 323, "12 - 13", 1, "AA"));
+            get_Tournament_Teams_Response.teams.Add(new Team(11, "C", 21, "AA", "something@example.com", 323, "12 - 13", 1, "AA"));
+            get_Tournament_Teams_Response.teams.Add(new Team(12, "D", 21, "AA", "something@example.com", 323, "12 - 13", 1, "AA"));
+            get_Tournament_Teams_Response.teams.Add(new Team(13, "A", 21, "AA", "something@example.com", 324, "12 - 13", 1, "AA"));
+            get_Tournament_Teams_Response.teams.Add(new Team(14, "B", 21, "AA", "something@example.com", 324, "12 - 13", 1, "AA"));
+            get_Tournament_Teams_Response.teams.Add(new Team(15, "C", 21, "AA", "something@example.com", 324, "12 - 13", 1, "AA"));
+            get_Tournament_Teams_Response.teams.Add(new Team(16, "D", 21, "AA", "something@example.com",324, "12 - 13", 1, "AA"));
+
             _db.Setup(c => c.getRegisteredTeams()).ReturnsAsync(get_Tournament_Teams_Response);
 
             Get_venues_response get_Venues_Response = new Get_venues_response();

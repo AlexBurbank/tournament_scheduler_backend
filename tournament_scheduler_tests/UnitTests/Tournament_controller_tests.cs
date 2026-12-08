@@ -74,8 +74,8 @@ namespace TournamentSchedulerTests.UnitTests
 
             teams.teams = new List<Team>
             {
-                new Team(1, "Team A", 101, "Coach A", 1, "U10", 1, "Division 1"),
-                new Team(2, "Team B", 102, "Coach B", 1, "U10", 1, "Division 1")
+                new Team(1, "Team A", 101, "Coach A", "something@example.com", 1, "U10", 1, "Division 1"),
+                new Team(2, "Team B", 102, "Coach B", "something@example.com", 1, "U10", 1, "Division 1")
             };
 
 			var tournament_id = 1;
@@ -90,5 +90,5 @@ namespace TournamentSchedulerTests.UnitTests
             Assert.Equal(200, result.Result.StatusCode);
             Assert.Equal(teams, result.Result.Value);
         }
-	}
+    }
 }

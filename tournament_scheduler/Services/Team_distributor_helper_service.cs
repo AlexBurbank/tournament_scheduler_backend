@@ -1,17 +1,18 @@
 ﻿using tournament_scheduler.Interfaces;
+using tournament_scheduler.Models;
 
 namespace tournament_scheduler.Services
 {
     public class Team_distributor_helper_service : ITeam_distributor_helper_service
     {
-        public List<List<int>> distribute_teams_evenly(List<int> teams_in_age_group)
+        public List<List<Team>> distribute_teams_evenly(List<Team> teams_in_age_group)
         {
             if (teams_in_age_group.Count < 3)
             {
                 throw new Exception("Must have at least 3 teams in an age group");
             }
 
-            var divisions = new List<List<int>>();
+            var divisions = new List<List<Team>>();
 
             var three_team_division_fit_remainder = teams_in_age_group.Count % 3;
             var five_team_division_fit_remainder = teams_in_age_group.Count % 5;
@@ -20,7 +21,13 @@ namespace tournament_scheduler.Services
             {
                 for (int i = 0; i < teams_in_age_group.Count; i += 5)
                 {
-                    var division = new List<int>();
+                    var division = new List<Team>();
+                    teams_in_age_group[i].division_id = i;
+                    teams_in_age_group[i + 1].division_id = i;
+                    teams_in_age_group[i + 2].division_id = i;
+                    teams_in_age_group[i + 3].division_id = i;
+                    teams_in_age_group[i + 4].division_id = i;
+
                     division.Add(teams_in_age_group[i]);
                     division.Add(teams_in_age_group[i + 1]);
                     division.Add(teams_in_age_group[i + 2]);
@@ -35,7 +42,11 @@ namespace tournament_scheduler.Services
             {
                 for (int i = 0; i < teams_in_age_group.Count; i += 3)
                 {
-                    var division = new List<int>();
+                    var division = new List<Team>();
+                    teams_in_age_group[i].division_id = i;
+                    teams_in_age_group[i + 1].division_id = i;
+                    teams_in_age_group[i + 2].division_id = i;
+
                     division.Add(teams_in_age_group[i]);
                     division.Add(teams_in_age_group[i + 1]);
                     division.Add(teams_in_age_group[i + 2]);
@@ -49,10 +60,11 @@ namespace tournament_scheduler.Services
             if (teams_in_age_group.Count == 4)
             {
                 // If small number of teams, just 1 division
-                var division = new List<int>();
+                var division = new List<Team>();
 
                 for (var i = 0; i < teams_in_age_group.Count; i++)
                 {
+                    teams_in_age_group[i].division_id = i;
                     division.Add(teams_in_age_group[i]);
                 }
 
@@ -65,7 +77,12 @@ namespace tournament_scheduler.Services
                 // Grab groups of 4 teams
                 while (teamIndex + 4 <= teams_in_age_group.Count)
                 {
-                    var division = new List<int>();
+                    var division = new List<Team>();
+
+                    teams_in_age_group[teamIndex].division_id = teamIndex;
+                    teams_in_age_group[teamIndex + 1].division_id = teamIndex;
+                    teams_in_age_group[teamIndex + 2].division_id = teamIndex;
+                    teams_in_age_group[teamIndex + 3].division_id = teamIndex;
 
                     division.Add(teams_in_age_group[teamIndex]);
                     division.Add(teams_in_age_group[teamIndex + 1]);
@@ -82,7 +99,11 @@ namespace tournament_scheduler.Services
 
                 if (numRemainders == 3)
                 {
-                    var division = new List<int>();
+                    var division = new List<Team>();
+
+                    teams_in_age_group[teamIndex].division_id = teamIndex;
+                    teams_in_age_group[teamIndex + 1].division_id = teamIndex;
+                    teams_in_age_group[teamIndex + 2].division_id = teamIndex;
 
                     division.Add(teams_in_age_group[teamIndex]);
                     division.Add(teams_in_age_group[teamIndex + 1]);
@@ -93,11 +114,16 @@ namespace tournament_scheduler.Services
                 }
                 else if (numRemainders == 2)
                 {
+                    teams_in_age_group[teamIndex].division_id = teamIndex;
+                    teams_in_age_group[teamIndex + 1].division_id = teamIndex;
+
                     divisions[0].Add(teams_in_age_group[teamIndex]);
                     divisions[1].Add(teams_in_age_group[teamIndex + 1]);
                 }
                 else if (numRemainders == 1)
                 {
+                    teams_in_age_group[teamIndex].division_id = teamIndex;
+
                     divisions[0].Add(teams_in_age_group[teamIndex]);
                 }
             }

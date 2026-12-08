@@ -41,6 +41,24 @@ namespace tournament_scheduler.Services
              return await _db.getRegisteredTeams(); // TODO: Should be changed later to needing a tournament_id
         }
 
+        // This method is here because maybe in the future I need to manipulate the database data and I don't to do it in the API
+        public async Task<Edit_team_response> editTeam(int team_id, Edit_team_request edit_Team_Request)
+        {
+            return await _db.EditTeam(team_id, edit_Team_Request);
+        }
+
+        // This method is here because maybe in the future I need to manipulate the database data and I don't to do it in the API
+        public async Task DeleteTeam(int team_id)
+        {
+            await _db.DeleteTeam(team_id);
+        }
+
+        // This method is here because maybe in the future I need to manipulate the database data and I don't to do it in the API
+        public async Task DeleteTournament(int tournament_id)
+        {
+            await _db.DeleteTournament(tournament_id);
+        }
+
         public async Task<List<Game>> create_Schedule(int tournament_id, Create_tournament_request tournament_details)
         {
             IList<(int, int)> team_combinations = new List<(int, int)>(); // tuple of team IDs for each match
@@ -55,6 +73,7 @@ namespace tournament_scheduler.Services
 
             List<Venue_availability> venue_availabilities;
             List<List<List<int>>> matches;
+            await _db.putSchedule(tournament_id, schedule);
             //var enough_venue_time = _validation_Services.enoughVenueTime(tentitive_schedule, venue_availabilities, tournament_details.Venue_ids, matches, );
             //if (!enough_venue_time)
             //{

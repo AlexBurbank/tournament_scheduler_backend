@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using tournament_scheduler.Models;
 using tournament_scheduler.Services;
 
 namespace TournamentSchedulerTests.UnitTests.Services
@@ -12,20 +13,20 @@ namespace TournamentSchedulerTests.UnitTests.Services
         {
             Team_distributor_helper_service team_Distributor_Helper_Service = new Team_distributor_helper_service();
 
-            List<int> teams = new List<int>()
+            List<Team> teams = new List<Team>()
             {
-                1,
-                2,
-                3,
+                new Team(1, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                new Team(2, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                new Team(3, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
             };
 
-            var expected_result = new List<List<int>>()
+            var expected_result = new List<List<Team>>()
             {
-                new List<int>()
+                new List<Team>()
                 {
-                    1,
-                    2,
-                    3,
+                    new Team(1, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(2, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(3, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
                 },
             };
 
@@ -39,22 +40,22 @@ namespace TournamentSchedulerTests.UnitTests.Services
         {
             Team_distributor_helper_service team_Distributor_Helper_Service = new Team_distributor_helper_service();
 
-            List<int> teams = new List<int>()
+            List<Team> teams = new List<Team>()
             {
-                1,
-                2,
-                3,
-                4,
+                new Team(1, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                new Team(2, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                new Team(3, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                new Team(4, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
             };
 
-            var expected_result = new List<List<int>>()
+            var expected_result = new List<List<Team>>()
             {
-                new List<int>()
+                new List<Team>()
                 {
-                    1,
-                    2,
-                    3,
-                    4,
+                    new Team(1, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(2, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(3, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(4, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
                 },
             };
 
@@ -68,24 +69,24 @@ namespace TournamentSchedulerTests.UnitTests.Services
         {
             Team_distributor_helper_service team_Distributor_Helper_Service = new Team_distributor_helper_service();
 
-            List<int> teams = new List<int>()
+            List<Team> teams = new List<Team>()
             {
-                1,
-                2,
-                3,
-                4,
-                5,
+                new Team(1, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                new Team(2, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                new Team(3, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                new Team(4, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                new Team(5, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
             };
 
-            var expected_result = new List<List<int>>()
+            var expected_result = new List<List<Team>>()
             {
-                new List<int>()
+                new List<Team>()
                 {
-                    1,
-                    2,
-                    3,
-                    4,
-                    5,
+                    new Team(1, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(2, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(3, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(4, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(5, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
                 },
             };
 
@@ -99,33 +100,33 @@ namespace TournamentSchedulerTests.UnitTests.Services
         {
             Team_distributor_helper_service team_Distributor_Helper_Service = new Team_distributor_helper_service();
 
-            List<int> teams = new List<int>()
+            List<Team> teams = new List<Team>()
             {
-                1,
-                2,
-                3,
-                4,
-                5,
-                6,
-                7,
-                8
+                new Team(1, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(2, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(3, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(4, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(5, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(6, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(7, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(8, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
             };
 
-            var expected_result = new List<List<int>>()
+            var expected_result = new List<List<Team>>()
             {
-                new List<int>()
+                new List<Team>()
                 {
-                    1,
-                    2,
-                    3,
-                    4,
+                    new Team(1, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(2, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(3, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(4, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
                 },
-                new List<int>()
+                new List<Team>()
                 {
-                    5,
-                    6,
-                    7,
-                    8,
+                    new Team(6, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(7, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(8, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(9, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
                 }
             };
 
@@ -139,31 +140,31 @@ namespace TournamentSchedulerTests.UnitTests.Services
         {
             Team_distributor_helper_service team_Distributor_Helper_Service = new Team_distributor_helper_service();
 
-            List<int> teams = new List<int>()
+            List<Team> teams = new List<Team>()
             {
-                1,
-                2,
-                3,
-                4,
-                5,
-                6,
-                7
+                new Team(1, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(2, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(3, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(4, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(5, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(6, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(7, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
             };
 
-            var expected_result = new List<List<int>>()
+            var expected_result = new List<List<Team>>()
             {
-                new List<int>()
+                new List<Team>()
                 {
-                    1,
-                    2,
-                    3,
-                    4,
+                    new Team(1, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(2, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(3, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(4, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
                 },
-                new List<int>()
+                new List<Team>()
                 {
-                    5,
-                    6,
-                    7
+                    new Team(5, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(6, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(7, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
                 }
             };
 
@@ -177,38 +178,38 @@ namespace TournamentSchedulerTests.UnitTests.Services
         {
             Team_distributor_helper_service team_Distributor_Helper_Service = new Team_distributor_helper_service();
 
-            List<int> teams = new List<int>()
+            List<Team> teams = new List<Team>()
             {
-                1,
-                2,
-                3,
-                4,
-                5,
-                6,
-                7,
-                8,
-                9
+                new Team(1, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(2, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(3, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(4, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(5, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(6, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(7, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(8, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(9, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
             };
 
-            var expected_result = new List<List<int>>()
+            var expected_result = new List<List<Team>>()
             {
-                new List<int>()
+                new List<Team>()
                 {
-                    1,
-                    2,
-                    3,
+                    new Team(1, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(2, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(3, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
                 },
-                new List<int>()
+                new List<Team>()
                 {
-                    4,
-                    5,
-                    6,
+                    new Team(4, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(5, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(6, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
                 },
-                new List<int>()
+                new List<Team>()
                 {
-                    7,
-                    8,
-                    9,
+                    new Team(7, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(8, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(9, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
                 },
             };
 
@@ -222,36 +223,36 @@ namespace TournamentSchedulerTests.UnitTests.Services
         {
             Team_distributor_helper_service team_Distributor_Helper_Service = new Team_distributor_helper_service();
 
-            List<int> teams = new List<int>()
+            List<Team> teams = new List<Team>()
             {
-                1,
-                2,
-                3,
-                4,
-                5,
-                6,
-                7,
-                8,
-                9,
-                10
+                new Team(1, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(2, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(3, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(4, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(5, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(6, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(7, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(8, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(9, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(10, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
             };
-            var expected_result = new List<List<int>>()
+            var expected_result = new List<List<Team>>()
             {
-                new List<int>()
+                new List<Team>()
                 {
-                    1,
-                    2,
-                    3,
-                    4,
-                    5,
+                    new Team(1, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(2, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(3, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(4, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(5, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
                 },
-                new List<int>()
+                new List<Team>()
                 {
-                    6,
-                    7,
-                    8,
-                    9,
-                    10,
+                    new Team(6, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(7, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(8, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(9, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(10, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
                 },
             };
 
@@ -265,45 +266,45 @@ namespace TournamentSchedulerTests.UnitTests.Services
         {
             Team_distributor_helper_service team_Distributor_Helper_Service = new Team_distributor_helper_service();
 
-            List<int> teams = new List<int>()
+            List<Team> teams = new List<Team>()
             {
-                1,
-                2,
-                3,
-                4,
-                5,
-                6,
-                7,
-                8,
-                9,
-                10,
-                11,
-                12,
-                13
+                new Team(1, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(2, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(3, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(4, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(5, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                new Team(6, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(7, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(8, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(9, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(10, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(11, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(12, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(13, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
             };
-            var expected_result = new List<List<int>>()
+            var expected_result = new List<List<Team>>()
             {
-                new List<int>()
+                new List<Team>()
                 {
-                    1,
-                    2,
-                    3,
-                    4,
-                    13,
+                    new Team(1, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(2, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(3, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(4, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(13, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
                 },
-                new List<int>()
+                new List<Team>()
                 {
-                    5,
-                    6,
-                    7,
-                    8,
+                    new Team(5, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(6, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(7, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(8, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
                 },
-                new List<int>()
+                new List<Team>()
                 {
-                    9,
-                    10,
-                    11,
-                    12,
+                    new Team(9, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(10, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(11, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(12, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
                 },
             };
 
@@ -317,47 +318,47 @@ namespace TournamentSchedulerTests.UnitTests.Services
         {
             Team_distributor_helper_service team_Distributor_Helper_Service = new Team_distributor_helper_service();
 
-            List<int> teams = new List<int>()
+            List<Team> teams = new List<Team>()
             {
-                1,
-                2,
-                3,
-                4,
-                5,
-                6,
-                7,
-                8,
-                9,
-                10,
-                11,
-                12,
-                13,
-                14
+                new Team(1, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(2, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(3, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(4, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(5, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(6, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(7, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(8, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(9, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(10, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(11, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(12, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(13, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(14, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
             };
-            var expected_result = new List<List<int>>()
+            var expected_result = new List<List<Team>>()
             {
-                new List<int>()
+                new List<Team>()
                 {
-                    1,
-                    2,
-                    3,
-                    4,
-                    13,
+                    new Team(1, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(2, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(3, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(4, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(13, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
                 },
-                new List<int>()
+                new List<Team>()
                 {
-                    5,
-                    6,
-                    7,
-                    8,
-                    14,
+                    new Team(5, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(6, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(7, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(8, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(14, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
                 },
-                new List<int>()
+                new List<Team>()
                 {
-                    9,
-                    10,
-                    11,
-                    12,
+                    new Team(9, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(10, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(11, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
+                    new Team(12, "A", 1, "A", "something@example.com", 1, "A", 1, "A"),
                 },
             };
 

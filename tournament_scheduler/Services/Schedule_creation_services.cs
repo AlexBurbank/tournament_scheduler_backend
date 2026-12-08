@@ -30,7 +30,7 @@ namespace tournament_scheduler.Services
             // Details?
 
             var tournament_teams_Response = await _db.getRegisteredTeams();
-            var age_groups = new List<List<int>>();
+            var age_groups = new List<List<Team>>();
 
             var grouped_by_age_group = tournament_teams_Response.teams.GroupBy(age_group => age_group.age_group_id).ToList();
             tournament_teams_Response.teams.Sort((a, b) => a.age_group_id.CompareTo(b.age_group_id));
@@ -38,12 +38,43 @@ namespace tournament_scheduler.Services
             foreach (var grouping in grouped_by_age_group)
             {
                 var teamsByAgeGroup = new List<int>();
-                var age_group = grouping.Select(team => team.team_id).ToList(); // adds just the star_date and end_date from the group
+                var age_group = grouping.Select(team => team).ToList(); // adds just the star_date and end_date from the group
                 age_groups.Add(age_group);
             }
 
-            var evenly_distributed_teams = _team_Distributor_Service.distribute_teams_by_age_group(age_groups); // Need to fix database
-            var games = _games_service.createAllGames(evenly_distributed_teams);
+            var evenly_distributed_teams = _team_Distributor_Service.distribute_teams_by_age_group(age_groups);
+
+            var evenly_distributed_teams_just_team_ids = new List<List<List<int>>>();
+
+            foreach (var age_group in evenly_distributed_teams)
+            {
+                var age_group_just_team_ids = new List<List<int>>();
+                foreach (var divisions in age_group)
+                {
+                    var division_just_team_ids = new List<int>();
+                    foreach (var team in divisions)
+                    {
+                        division_just_team_ids.Add(team.team_id);
+                    }
+
+                    age_group_just_team_ids.Add(division_just_team_ids);
+                }
+
+                evenly_distributed_teams_just_team_ids.Add(age_group_just_team_ids);
+            }
+
+            foreach (var age_group in evenly_distributed_teams)
+            {
+                foreach (var divisions in age_group)
+                {
+                    foreach (var team in divisions)
+                    {
+                        await _db.updateTeam(team);
+                    }
+                }
+            }
+
+            var games = _games_service.createAllGames(evenly_distributed_teams_just_team_ids);
             var matchups = _games_service.interweaveGames(games);
             var venueInfo = await _db.getTournamentVenueInfo();
             var tentitive_schedule = _venue_Services.lay_games_out_into_venues(venueInfo.venues, matchups, tournament_details.Schedule_settings.buffer_minutes); // comes from details

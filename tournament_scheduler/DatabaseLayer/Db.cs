@@ -1,6 +1,7 @@
 ﻿using dotenv.net;
 using Npgsql;
 using tournament_scheduler.Models;
+using tournament_scheduler.Models.Requests;
 using tournament_scheduler.Models.Responses;
 
 namespace tournament_scheduler.DatabaseLayer
@@ -18,7 +19,7 @@ namespace tournament_scheduler.DatabaseLayer
 
             if (!envVars.ContainsKey("ConnectionString"))
             {
-                throw new InvalidOperationException("ConnectionString not found in .env file.");
+                throw new InvalidOperationException("ConnectionString not found in .env file");
             }
 
             conn_string = envVars["ConnectionString"];
@@ -66,6 +67,7 @@ namespace tournament_scheduler.DatabaseLayer
                 throw new Exception($"Error opening database connection: {ex.Message}");
             }
         }
+
         public async Task<Get_tournament_teams_response> getRegisteredTeams()
         {
             var get_tournament_teams_response = new Get_tournament_teams_response();
@@ -88,7 +90,17 @@ namespace tournament_scheduler.DatabaseLayer
                         get_tournament_teams_response.tournament_id = reader.GetInt32(0);
                     }
 
-                    teams.Add(new Team(reader.GetInt32(0), reader.GetString(1), reader.GetInt32(2), reader.GetString(3), reader.GetInt32(4), reader.GetString(5), reader.GetInt32(6), reader.GetString(7)));
+                    var team_id = reader.GetInt32(1);
+                    var team_name = reader.GetString(2);
+                    var coach_id = reader.GetInt32(3);
+                    var coach_name = reader.GetString(4);
+                    var coach_email = reader.GetString(5);
+                    var age_group_id = reader.GetInt32(6);
+                    var age_group = reader.GetString(7);
+                    var division_id = reader.GetInt32(8);
+                    var division_name = reader.GetString(9);
+
+                    teams.Add(new Team(team_id, team_name, coach_id, coach_name, coach_email, age_group_id, age_group, division_id, division_name));
                     i++;
                 }
 
@@ -172,6 +184,132 @@ namespace tournament_scheduler.DatabaseLayer
             {
                 throw new Exception($"Error opening database connection: {ex.Message}");
             }
+        }
+
+        public async Task<Edit_team_response> EditTeam(int team_id, Edit_team_request edit_Team_Request)
+        {
+            var conn = new NpgsqlConnection(conn_string);
+
+            try
+            {
+                await conn.OpenAsync();
+
+                var get_team_cmd = new NpgsqlCommand($"SELECT * FROM vw_teams WHERE team_id = {team_id}", conn);
+
+                var team_reader = await get_team_cmd.ExecuteReaderAsync();
+
+                while (await team_reader.ReadAsync())
+                {
+                    var team_name = team_reader.GetString(2);
+                    var coach_id = team_reader.GetInt32(3);
+                    var coach_name = team_reader.GetString(4);
+                    var coach_email = team_reader.GetString(5);
+                    var age_group_id = team_reader.GetInt32(6);
+                    var age_group = team_reader.GetString(7);
+
+                    if (edit_Team_Request.team_name != "")
+                    {
+                        team_name = edit_Team_Request.team_name;
+                    }
+
+                    if (edit_Team_Request.coach_id != 0)
+                    {
+                        coach_id = edit_Team_Request.coach_id;
+                    }
+
+                    if (edit_Team_Request.age_group_id != 0)
+                    {
+                        age_group_id = edit_Team_Request.age_group_id;
+                    }
+
+                    var update_team_cmd = new NpgsqlCommand($"UPDATE SET team_name={team_name}, coach_id={coach_id}, age_group_id={age_group_id} vw_teams WHERE team_id = {team_id}", conn);
+
+                    var team_without_division_info = new Team_without_division_info(team_id, team_name, coach_id, coach_name, coach_email, age_group_id, age_group);
+                }
+
+                return null;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error opening database connection: {ex.Message}");
+            }
+        }
+
+        public async Task DeleteTeam(int team_id)
+        {
+            var conn = new NpgsqlConnection(conn_string);
+
+            try
+            {
+                await conn.OpenAsync();
+
+                var delete_team_cmd = new NpgsqlCommand($"DELETE FROM vw_teams WHERE team_id = {team_id}", conn);
+
+                await delete_team_cmd.ExecuteReaderAsync();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error opening database connection: {ex.Message}");
+            }
+        }
+
+        public async Task DeleteTournament(int tournament_id)
+        {
+            var conn = new NpgsqlConnection(conn_string);
+
+            try
+            {
+                await conn.OpenAsync();
+
+                var delete_from_teams_table_cmd = new NpgsqlCommand($"DELETE FROM vw_teams WHERE tournament_id = {tournament_id}", conn);
+                var delete_from_venues_table_cmd = new NpgsqlCommand($"DELETE FROM vw_venues WHERE tournament_id = {tournament_id}", conn);
+                var delete_from_tournament_info_table_cmd = new NpgsqlCommand($"DELETE FROM vw_tournament_info WHERE tournament_id = {tournament_id}", conn);
+
+                await delete_from_teams_table_cmd.ExecuteReaderAsync();
+                await delete_from_venues_table_cmd.ExecuteReaderAsync();
+                await delete_from_tournament_info_table_cmd.ExecuteReaderAsync();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error opening database connection: {ex.Message}");
+            }
+        }
+
+        public async Task putSchedule(int tournament_id, List<Game> schedule)
+        {
+            var conn = new NpgsqlConnection(conn_string);
+
+            try
+            {
+                await conn.OpenAsync();
+
+                foreach (var game in schedule)
+                {
+                    var insert_team_cmd = new NpgsqlCommand($"INSERT INTO matches VALUES " +
+                            $"({tournament_id}, " +
+                            $"({game.home_team_id}, " +
+                            $"{game.away_team_id}, " +
+                            $"{game.venue_id}, " +
+                            $"{game.start_time}, " +
+                            $"{game.end_time})", conn);
+
+                    insert_team_cmd.ExecuteReader();
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error storing the schedule in the database: {ex.Message}");
+            }
+        }
+
+        public Task updateTeam(Team team)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task createTeam()
+        {
+            throw new NotImplementedException();
         }
     }
 }
