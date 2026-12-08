@@ -24,21 +24,21 @@ namespace tournament_scheduler.Services
         }
 
         // This method is here because maybe in the future I need to manipulate the database data and I don't to do it in the API
-        public async Task<Tournament_info> getTournamentInfo()
+        public async Task<Tournament_info?> getTournamentInfo(int tournament_id)
         {
-            return await _db.getTournamentInfo();
+            return await _db.getTournamentInfo(tournament_id);
         }
 
         // This method is here because maybe in the future I need to manipulate the database data and I don't to do it in the API
-        public async Task<Get_venues_response> getVenues(int tournament_id)
+        public async Task<Get_venues_response?> getVenues(int tournament_id)
         {
-             return await _db.getTournamentVenueInfo();
+             return await _db.getTournamentVenueInfo(tournament_id);
         }
 
         // This method is here because maybe in the future I need to manipulate the database data and I don't to do it in the API
-        public async Task<Get_tournament_teams_response> getTournamentTeams(int tournament_id)
+        public async Task<Get_tournament_teams_response?> getTournamentTeams(int tournament_id)
         {
-             return await _db.getRegisteredTeams(); // TODO: Should be changed later to needing a tournament_id
+             return await _db.getRegisteredTeams(tournament_id);
         }
 
         // This method is here because maybe in the future I need to manipulate the database data and I don't to do it in the API
@@ -69,7 +69,7 @@ namespace tournament_scheduler.Services
                 throw new Exception(validation_result.ErrorMessage);
             }
 
-            var schedule = await _schedule_Creation_Services.create_schedule(tournament_details); // TODO: This is a placeholder for now, but will be changed to the actual matches in the future
+            var schedule = await _schedule_Creation_Services.create_schedule(tournament_id, tournament_details); // TODO: This is a placeholder for now, but will be changed to the actual matches in the future
 
             List<Venue_availability> venue_availabilities;
             List<List<List<int>>> matches;

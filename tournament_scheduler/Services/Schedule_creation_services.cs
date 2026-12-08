@@ -24,12 +24,13 @@ namespace tournament_scheduler.Services
             _schedule_populator_service = schedule_Populator_Service;
         }
 
-        public async Task<List<Game>> create_schedule(Create_tournament_request tournament_details)
+        public async Task<List<Game>> create_schedule(int tournament_id, Create_tournament_request tournament_details)
         {
             // Get coaches
             // Details?
 
-            var tournament_teams_Response = await _db.getRegisteredTeams();
+            var tournament_teams_Response = await _db.getRegisteredTeams(tournament_id)
+                ?? throw new KeyNotFoundException("Tournament not found.");
             var age_groups = new List<List<Team>>();
 
             var grouped_by_age_group = tournament_teams_Response.teams.GroupBy(age_group => age_group.age_group_id).ToList();
@@ -76,7 +77,8 @@ namespace tournament_scheduler.Services
 
             var games = _games_service.createAllGames(evenly_distributed_teams_just_team_ids);
             var matchups = _games_service.interweaveGames(games);
-            var venueInfo = await _db.getTournamentVenueInfo();
+            var venueInfo = await _db.getTournamentVenueInfo(tournament_id)
+                ?? throw new KeyNotFoundException("Tournament not found.");
             var tentitive_schedule = _venue_Services.lay_games_out_into_venues(venueInfo.venues, matchups, tournament_details.Schedule_settings.buffer_minutes); // comes from details
             var schedule = _schedule_populator_service.populate_schedule_with_teams(tentitive_schedule, matchups);
 

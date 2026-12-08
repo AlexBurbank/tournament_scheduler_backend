@@ -21,9 +21,11 @@ namespace tournament_scheduler.Controllers
         {
             try
             {
-                var tournament_info = await _tournament_scheduler_services.getTournamentInfo();
+                var tournament_info = await _tournament_scheduler_services.getTournamentInfo(tournament_id);
 
-                return StatusCode(200, tournament_info);
+                return tournament_info is null
+                    ? NotFound(new { error = "Tournament not found." })
+                    : Ok(tournament_info);
             }
             catch (Exception ex)
             {
@@ -39,7 +41,9 @@ namespace tournament_scheduler.Controllers
             {
                 var venue_info = await _tournament_scheduler_services.getVenues(tournament_id);
 
-                return StatusCode(200, venue_info);
+                return venue_info is null
+                    ? NotFound(new { error = "Tournament not found." })
+                    : Ok(venue_info);
             }
             catch (Exception ex)
             {
@@ -53,9 +57,11 @@ namespace tournament_scheduler.Controllers
         {
             try
             {
-                var teams = await _tournament_scheduler_services.getTournamentTeams(tournament_id); // TODO: Should be changed later to needing a tournament_id
+                var teams = await _tournament_scheduler_services.getTournamentTeams(tournament_id);
 
-                return StatusCode(200, teams);
+                return teams is null
+                    ? NotFound(new { error = "Tournament not found." })
+                    : Ok(teams);
             }
             catch (Exception ex)
             {

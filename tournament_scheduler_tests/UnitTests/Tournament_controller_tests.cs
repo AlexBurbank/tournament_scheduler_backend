@@ -23,7 +23,7 @@ namespace TournamentSchedulerTests.UnitTests
 
 			var tournament_info = new Tournament_info(1, "Test Tournament", DateTime.Now, DateTime.Now.AddDays(2), scoringRules);
 
-			mockTournamentSchedulerService.Setup(c => c.getTournamentInfo()).ReturnsAsync(tournament_info);
+			mockTournamentSchedulerService.Setup(c => c.getTournamentInfo(1)).ReturnsAsync(tournament_info);
 
 			var controller = new Tournament_controller(mockTournamentSchedulerService.Object);
 
