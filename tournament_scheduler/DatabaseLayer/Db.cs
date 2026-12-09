@@ -39,7 +39,7 @@ namespace tournament_scheduler.DatabaseLayer
             {
                 await conn.OpenAsync();
 
-                var cmd = new NpgsqlCommand("SELECT * from vw_tournaments_info", conn);
+                var cmd = new NpgsqlCommand("SELECT * from tournament.vw_tournament_info", conn);
 
                 var reader = await cmd.ExecuteReaderAsync();
 
@@ -120,11 +120,12 @@ namespace tournament_scheduler.DatabaseLayer
             var get_venues_response = new Get_venues_response();
             var tournament_id = 0;
             var venue_id = 0;
-            var venue_name_entry = "";
+            var availability_id = 0;
+            var venue_name = "";
             var availability = new List<Venue_availability>();
             var start_date = DateTime.MinValue;
             var end_date = DateTime.MinValue;
-            var databaseLines = new List<(int, string, DateTime, DateTime)>();
+            var databaseLines = new List<(int, string, DateTime, DateTime, int, int)>();
 
             var conn = new NpgsqlConnection(conn_string);
 
@@ -132,51 +133,38 @@ namespace tournament_scheduler.DatabaseLayer
             {
                 await conn.OpenAsync();
 
-                var tournament_info_cmd = new NpgsqlCommand("SELECT DISTINCT tournament_id from vw_tournament_info", conn);
-                var venues_info_cmd = new NpgsqlCommand("SELECT * from vw_venues ORDER BY venue_name", conn);
+                var venues_info_cmd = new NpgsqlCommand("SELECT * from tournament.vw_venues ORDER BY venue_name", conn);
 
-                var tournament_info_reader = await tournament_info_cmd.ExecuteReaderAsync();
                 var venue_info_reader = await venues_info_cmd.ExecuteReaderAsync();
 
                 int i = 0;
 
-                while (await tournament_info_reader.ReadAsync())
-                {
-                    tournament_id = tournament_info_reader.GetInt32(0);
-                }
-                get_venues_response.tournament_id = tournament_id;
-
                 while (await venue_info_reader.ReadAsync())
                 {
-                    venue_id = venue_info_reader.GetInt32(0);
-                    venue_name_entry = venue_info_reader.GetString(0);
+                    venue_name = venue_info_reader.GetString(0);
                     start_date = venue_info_reader.GetDateTime(1);
                     end_date = venue_info_reader.GetDateTime(2);
+                    tournament_id = venue_info_reader.GetInt32(3);
+                    venue_id = venue_info_reader.GetInt32(4);
+                    availability_id = venue_info_reader.GetInt32(5);
 
-                    databaseLines.Add((venue_id, venue_name_entry, start_date, end_date));
+                    databaseLines.Add((venue_id, venue_name, start_date, end_date, tournament_id, availability_id));
                 }
 
-                var grouped_database_lines = databaseLines.GroupBy(line => line.Item1).ToList(); // returns a list of groups grouped by venue name
+                var grouped_by_tournament_id_database_lines = databaseLines.GroupBy(line => line.Item5).ToList(); // returns a list of groups grouped by tournament id
 
-                foreach (var group in grouped_database_lines)
+                foreach (var group in grouped_by_tournament_id_database_lines)
                 {
                     venue_id = group.Key;
-                    var venue_name = group.Select(line => line.Item2).ToList()[0]; // adds just the star_date and end_date from the group
-                    var tournament_venue = new Tournament_venue(venue_id, venue_name)
+                    var first_record_of_group = group.First(); // gets the venue_name
+                    var tournament_venue = new Tournament_venue(first_record_of_group.Item1, first_record_of_group.Item2)
                     {
-                        availability = group.Select(line => new Venue_availability(line.Item3, line.Item4)).ToList() // adds just the star_date and end_date from the group
+                        availability = group.Select(line => new Venue_availability(line.Item5, line.Item3, line.Item4)).ToList() // adds just the star_date and end_date from the group
                     };
 
-                    get_venues_response.venues.Add(tournament_venue);
-                }
+                    get_venues_response.tournament_id = first_record_of_group.Item6;
 
-                foreach (var (id, name, startDate, endDate) in databaseLines)
-                {
-                    availability.Add(new Venue_availability(startDate, endDate));
-                    var tournament_venue = new Tournament_venue(id, name);
                     get_venues_response.venues.Add(tournament_venue);
-
-                    i++;
                 }
 
                 return get_venues_response;
@@ -195,38 +183,60 @@ namespace tournament_scheduler.DatabaseLayer
             {
                 await conn.OpenAsync();
 
-                var get_team_cmd = new NpgsqlCommand($"SELECT * FROM vw_teams WHERE team_id = {team_id}", conn);
+                //var get_team_cmd = new NpgsqlCommand($"SELECT * FROM tournament.vw_teams WHERE team_id = {team_id}", conn);
 
-                var team_reader = await get_team_cmd.ExecuteReaderAsync();
+                //var team_reader = await get_team_cmd.ExecuteReaderAsync();
 
-                while (await team_reader.ReadAsync())
-                {
-                    var team_name = team_reader.GetString(2);
-                    var coach_id = team_reader.GetInt32(3);
-                    var coach_name = team_reader.GetString(4);
-                    var coach_email = team_reader.GetString(5);
-                    var age_group_id = team_reader.GetInt32(6);
-                    var age_group = team_reader.GetString(7);
+                //while (await team_reader.ReadAsync())
+                //{
+                //    var team_name = team_reader.GetString(2);
+                //    var coach_id = team_reader.GetInt32(3);
+                //    var coach_name = team_reader.GetString(4);
+                //    var coach_email = team_reader.GetString(5);
+                //    var age_group_id = team_reader.GetInt32(6);
+                //    var age_group = team_reader.GetString(7);
+
+                    var update_statement = "UPDATE tournament.teams SET";
 
                     if (edit_Team_Request.team_name != "")
                     {
-                        team_name = edit_Team_Request.team_name;
+                        update_statement = $"{update_statement} team_name =\'{edit_Team_Request.team_name}\'";
                     }
 
                     if (edit_Team_Request.coach_id != 0)
                     {
-                        coach_id = edit_Team_Request.coach_id;
+                        update_statement = $"{update_statement}, coach_id={edit_Team_Request.coach_id}";
                     }
 
                     if (edit_Team_Request.age_group_id != 0)
                     {
-                        age_group_id = edit_Team_Request.age_group_id;
+                        update_statement = $"{update_statement}, age_group_id={edit_Team_Request.age_group_id}";
                     }
 
-                    var update_team_cmd = new NpgsqlCommand($"UPDATE tournament.teams SET team_name=\"{team_name}\", coach_id={coach_id}, age_group_id={age_group_id} WHERE team_id = {team_id}", conn);
+                    update_statement = $"{update_statement} WHERE team_id = {team_id}";
+
+                    var update_team_cmd = new NpgsqlCommand(update_statement, conn);
+                    //var update_team_cmd = new NpgsqlCommand($"UPDATE tournament.teams SET team_name=\"{team_name}\", coach_id={coach_id}, age_group_id={age_group_id} WHERE team_id = {team_id}", conn);
                     await update_team_cmd.ExecuteReaderAsync();
 
+                await conn.CloseAsync();
+                await conn.OpenAsync();
+
+                var get_team_cmd = new NpgsqlCommand($"SELECT * FROM tournament.vw_teams WHERE team_id = {team_id}", conn);
+                var get_team_reader = await get_team_cmd.ExecuteReaderAsync();
+
+                while (await get_team_reader.ReadAsync())
+                {
+                    var team_name = get_team_reader.GetString(2);
+                    var coach_id = get_team_reader.GetInt32(3);
+                    var coach_name = get_team_reader.GetString(4);
+                    var coach_email = get_team_reader.GetString(5);
+                    var age_group_id = get_team_reader.GetInt32(6);
+                    var age_group = get_team_reader.GetString(7);
+
                     var team_without_division_info = new Team_without_division_info(team_id, team_name, coach_id, coach_name, coach_email, age_group_id, age_group);
+
+                    return new Edit_team_response("Team updated successfully", team_without_division_info);
                 }
 
                 return null;
@@ -312,7 +322,7 @@ namespace tournament_scheduler.DatabaseLayer
             {
                 await conn.OpenAsync();
 
-                var insert_team_cmd = new NpgsqlCommand($"INSERT INTO vw_teams VALUES " +
+                var insert_team_cmd = new NpgsqlCommand($"INSERT INTO tournament.teams VALUES " +
                             $"\"({create_Team_Request._name}\", " +
                             $"{create_Team_Request._coach_id}, " +
                             $"{create_Team_Request._age_group_id}, " +
