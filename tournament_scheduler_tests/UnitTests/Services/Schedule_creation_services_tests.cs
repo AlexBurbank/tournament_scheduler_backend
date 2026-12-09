@@ -20,8 +20,9 @@ namespace TournamentSchedulerTests.UnitTests.Services
             Game_helper_service game_Helper_Service = new Game_helper_service();
             Team_distributor_helper_service team_Distributor_Helper_Service = new Team_distributor_helper_service();
             VenueHelperService venue_Helper_Service = new VenueHelperService();
-                   
-        IGames_service _games_service = new Games_service(game_Helper_Service);
+            RandomGenerator randomGenerator = new RandomGenerator();
+
+            IGames_service _games_service = new Games_service(game_Helper_Service, randomGenerator);
         ITeam_distributor_service _team_Distributor_Service = new Team_distributor_service(team_Distributor_Helper_Service);
         IVenue_services _venue_Services = new Venue_services(venue_Helper_Service);
             Validation_services validation_Services = new Validation_services(_venue_Services);
@@ -121,8 +122,9 @@ namespace TournamentSchedulerTests.UnitTests.Services
             Game_helper_service game_Helper_Service = new Game_helper_service();
             Team_distributor_helper_service team_Distributor_Helper_Service = new Team_distributor_helper_service();
             VenueHelperService venue_Helper_Service = new VenueHelperService();
+            RandomGenerator randomGenerator = new RandomGenerator();
 
-            IGames_service _games_service = new Games_service(game_Helper_Service);
+            IGames_service _games_service = new Games_service(game_Helper_Service, randomGenerator);
             ITeam_distributor_service _team_Distributor_Service = new Team_distributor_service(team_Distributor_Helper_Service);
             IVenue_services _venue_Services = new Venue_services(venue_Helper_Service);
             Validation_services validation_Services = new Validation_services(_venue_Services);

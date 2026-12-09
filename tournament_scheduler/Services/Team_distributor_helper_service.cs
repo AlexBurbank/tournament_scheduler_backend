@@ -22,11 +22,11 @@ namespace tournament_scheduler.Services
                 for (int i = 0; i < teams_in_age_group.Count; i += 5)
                 {
                     var division = new List<Team>();
-                    teams_in_age_group[i].division_id = i;
-                    teams_in_age_group[i + 1].division_id = i;
-                    teams_in_age_group[i + 2].division_id = i;
-                    teams_in_age_group[i + 3].division_id = i;
-                    teams_in_age_group[i + 4].division_id = i;
+                    teams_in_age_group[i].division_id = i + 1;
+                    teams_in_age_group[i + 1].division_id = i + 1;
+                    teams_in_age_group[i + 2].division_id = i + 1;
+                    teams_in_age_group[i + 3].division_id = i + 1;
+                    teams_in_age_group[i + 4].division_id = i + 1;
 
                     division.Add(teams_in_age_group[i]);
                     division.Add(teams_in_age_group[i + 1]);
@@ -43,9 +43,9 @@ namespace tournament_scheduler.Services
                 for (int i = 0; i < teams_in_age_group.Count; i += 3)
                 {
                     var division = new List<Team>();
-                    teams_in_age_group[i].division_id = i;
-                    teams_in_age_group[i + 1].division_id = i;
-                    teams_in_age_group[i + 2].division_id = i;
+                    teams_in_age_group[i].division_id = i + 1;
+                    teams_in_age_group[i + 1].division_id = i + 1;
+                    teams_in_age_group[i + 2].division_id = i + 1;
 
                     division.Add(teams_in_age_group[i]);
                     division.Add(teams_in_age_group[i + 1]);
@@ -64,7 +64,7 @@ namespace tournament_scheduler.Services
 
                 for (var i = 0; i < teams_in_age_group.Count; i++)
                 {
-                    teams_in_age_group[i].division_id = i;
+                    teams_in_age_group[i].division_id = i + 1;
                     division.Add(teams_in_age_group[i]);
                 }
 
@@ -79,10 +79,10 @@ namespace tournament_scheduler.Services
                 {
                     var division = new List<Team>();
 
-                    teams_in_age_group[teamIndex].division_id = teamIndex;
-                    teams_in_age_group[teamIndex + 1].division_id = teamIndex;
-                    teams_in_age_group[teamIndex + 2].division_id = teamIndex;
-                    teams_in_age_group[teamIndex + 3].division_id = teamIndex;
+                    teams_in_age_group[teamIndex].division_id = teamIndex + 1;
+                    teams_in_age_group[teamIndex + 1].division_id = teamIndex + 1;
+                    teams_in_age_group[teamIndex + 2].division_id = teamIndex + 1;
+                    teams_in_age_group[teamIndex + 3].division_id = teamIndex + 1;
 
                     division.Add(teams_in_age_group[teamIndex]);
                     division.Add(teams_in_age_group[teamIndex + 1]);
@@ -101,9 +101,9 @@ namespace tournament_scheduler.Services
                 {
                     var division = new List<Team>();
 
-                    teams_in_age_group[teamIndex].division_id = teamIndex;
-                    teams_in_age_group[teamIndex + 1].division_id = teamIndex;
-                    teams_in_age_group[teamIndex + 2].division_id = teamIndex;
+                    teams_in_age_group[teamIndex].division_id = teamIndex + 1;
+                    teams_in_age_group[teamIndex + 1].division_id = teamIndex + 1;
+                    teams_in_age_group[teamIndex + 2].division_id = teamIndex + 1;
 
                     division.Add(teams_in_age_group[teamIndex]);
                     division.Add(teams_in_age_group[teamIndex + 1]);
@@ -114,15 +114,15 @@ namespace tournament_scheduler.Services
                 }
                 else if (numRemainders == 2)
                 {
-                    teams_in_age_group[teamIndex].division_id = teamIndex;
-                    teams_in_age_group[teamIndex + 1].division_id = teamIndex;
+                    teams_in_age_group[teamIndex].division_id = teamIndex + 1;
+                    teams_in_age_group[teamIndex + 1].division_id = teamIndex + 1;
 
                     divisions[0].Add(teams_in_age_group[teamIndex]);
                     divisions[1].Add(teams_in_age_group[teamIndex + 1]);
                 }
                 else if (numRemainders == 1)
                 {
-                    teams_in_age_group[teamIndex].division_id = teamIndex;
+                    teams_in_age_group[teamIndex].division_id = teamIndex + 1;
 
                     divisions[0].Add(teams_in_age_group[teamIndex]);
                 }

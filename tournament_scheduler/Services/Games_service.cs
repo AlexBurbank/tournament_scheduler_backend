@@ -7,9 +7,12 @@ namespace tournament_scheduler.Services
     public class Games_service : IGames_service
     {
         private readonly IGame_helper_service _game_helper_service;
-        public Games_service(IGame_helper_service game_Helper_Service)
+        private readonly IRandomGenerator _randomGenerator;
+
+        public Games_service(IGame_helper_service game_Helper_Service, IRandomGenerator randomGenerator)
         {
             _game_helper_service = game_Helper_Service;
+            _randomGenerator = randomGenerator;
         }
         public List<List<List<(int, int)>>> createAllGames(List<List<List<int>>> teams)
         {
@@ -76,6 +79,40 @@ namespace tournament_scheduler.Services
             var schedule = new List<(int, int)>();
 
             return tentitive_schedule;
+        }
+
+        public List<(int, int)> scramble_matchups(List<(int, int)> populationMatchups)
+        {
+            var newMatchups = new List<(int, int)>();
+
+
+            while (populationMatchups.Count > 0)
+            {
+                if (populationMatchups.Count > 1)
+                {
+                    int randomNumber = _randomGenerator.generateNumber(0, populationMatchups.Count - 1);
+
+                    newMatchups.Add(populationMatchups[randomNumber]);
+                    populationMatchups.RemoveAt(randomNumber);
+                }
+                else
+                {
+                    newMatchups.Add(populationMatchups[0]);
+                    populationMatchups.RemoveAt(0);
+                }
+            }
+
+            return newMatchups;
+        }
+    }
+
+    public class RandomGenerator() : IRandomGenerator
+    {
+        private readonly Random _randomNumberGenerator = new Random();
+
+        public int generateNumber(int min, int max)
+        {
+            return _randomNumberGenerator.Next(0, max);
         }
     }
 }

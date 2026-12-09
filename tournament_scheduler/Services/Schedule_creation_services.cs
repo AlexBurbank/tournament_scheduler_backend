@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using System.Security.Cryptography.Xml;
 using tournament_scheduler.DatabaseLayer;
 using tournament_scheduler.Interfaces;
 using tournament_scheduler.Models;
@@ -79,9 +80,23 @@ namespace tournament_scheduler.Services
             var matchups = _games_service.interweaveGames(games);
             var venueInfo = await _db.getTournamentVenueInfo();
             var tentitive_schedule = _venue_Services.lay_games_out_into_venues(venueInfo.venues, matchups, tournament_details.Schedule_settings.buffer_minutes); // comes from details
-            (var schedule, var issues) = _schedule_populator_service.populate_schedule_with_teams(tentitive_schedule, matchups);
 
-            return schedule;
+            var populationMatchups = matchups;
+            var issues = new List<(int, int)>();
+            var schedule = new List<Game>();
+            for (int reshuffleIndex = 0; reshuffleIndex < 20; reshuffleIndex++)
+            {
+                (schedule, issues) = _schedule_populator_service.populate_schedule_with_teams(tentitive_schedule, populationMatchups);
+                if (issues.Count == 0)
+                {
+                    return schedule;
+                }
+
+                // Need to resuffle the matchups if there are issues
+                populationMatchups = _games_service.scramble_matchups(populationMatchups);
+            }
+
+            throw new Exception($"Cannot create schedule! Tried to scramble the matchups 20 times and could not create a schedule\n\n{schedule}\n\n{issues}");
         }
     }
 }

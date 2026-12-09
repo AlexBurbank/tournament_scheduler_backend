@@ -152,7 +152,6 @@ namespace tournament_scheduler.Services
                             issues.RemoveAt(currentIssueIndex);
                         }
                     }
-                    
                 }
             }
 

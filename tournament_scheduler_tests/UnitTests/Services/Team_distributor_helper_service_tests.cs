@@ -8,6 +8,7 @@ namespace TournamentSchedulerTests.UnitTests.Services
 {
     public class Team_distributor_helper_service_tests
     {
+        // These tests have a reference error but are right otherwise
         [Fact]
         public void distribute_teams_evenly_3()
         {

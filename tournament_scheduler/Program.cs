@@ -10,6 +10,8 @@ builder.Services.AddControllers();
 
 builder.Services.AddScoped<IDb, Db>();
 
+
+builder.Services.AddScoped<IRandomGenerator, RandomGenerator>();
 builder.Services.AddScoped<IGame_helper_service, Game_helper_service>();
 builder.Services.AddScoped<IGames_service, Games_service>();
 
