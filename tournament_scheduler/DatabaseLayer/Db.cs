@@ -55,13 +55,19 @@ namespace tournament_scheduler.DatabaseLayer
             return info;
         }
 
-        public async Task<Get_tournament_teams_response?> getRegisteredTeams(int tournament_id)
+        public async Task<Get_tournament_teams_response?> getRegisteredTeams(int tournament_id, bool includeAllTeams = true)
         {
             const string sql = """
                 SELECT v.team_id, v.team_name, v.coach_id, v.coach_name, v.coach_email,
                        v.age_group_id, v.age_group, v.division_id, v.division_name
                 FROM final_project.tournaments t
-                LEFT JOIN final_project.vw_teams v USING (tournament_id)
+                LEFT JOIN LATERAL (
+                    SELECT DISTINCT ON (team_id) team_id, team_name, coach_id, coach_name,
+                           coach_email, age_group_id, age_group, division_id, division_name
+                    FROM final_project.vw_teams
+                    WHERE @include_all_teams OR tournament_id = t.tournament_id
+                    ORDER BY team_id, (tournament_id = t.tournament_id) DESC NULLS LAST, tournament_id
+                ) v ON true
                 WHERE t.tournament_id = @tournament_id
                 ORDER BY v.team_name, v.team_id
                 """;
@@ -69,6 +75,7 @@ namespace tournament_scheduler.DatabaseLayer
             await conn.OpenAsync();
             await using var cmd = new NpgsqlCommand(sql, conn);
             cmd.Parameters.AddWithValue("tournament_id", tournament_id);
+            cmd.Parameters.AddWithValue("include_all_teams", includeAllTeams);
             await using var reader = await cmd.ExecuteReaderAsync();
             if (!await reader.ReadAsync())
                 return null;

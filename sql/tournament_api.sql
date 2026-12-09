@@ -10,8 +10,8 @@ CREATE OR REPLACE VIEW final_project.vw_teams AS
 SELECT tt.tournament_id, t.team_id, t.team_name,
        c.coach_id, c.coach_name, c.coach_email,
        a.age_group_id, a.age_group, d.division_id, d.division_name
-FROM final_project.tournament_teams tt
-JOIN final_project.teams t USING (team_id)
+FROM final_project.teams t
+LEFT JOIN final_project.tournament_teams tt USING (team_id)
 JOIN final_project.coaches c ON c.coach_id = t.coach_id
 JOIN final_project.agegroups a ON a.age_group_id = t.age_group_id
 LEFT JOIN final_project.divisions d ON d.division_id = COALESCE(tt.division_id, t.division_id);

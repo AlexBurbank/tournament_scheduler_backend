@@ -8,7 +8,7 @@ namespace tournament_scheduler.DatabaseLayer
     {
         Task<Tournament_info?> getTournamentInfo(int tournament_id);
         Task<Get_venues_response?> getTournamentVenueInfo(int tournament_id);
-        Task<Get_tournament_teams_response?> getRegisteredTeams(int tournament_id);
+        Task<Get_tournament_teams_response?> getRegisteredTeams(int tournament_id, bool includeAllTeams = true);
         Task<Edit_team_response> EditTeam(int team_id, Edit_team_request edit_Team_Request);
         Task DeleteTeam(int team_id);
         Task DeleteTournament(int tournament_id);

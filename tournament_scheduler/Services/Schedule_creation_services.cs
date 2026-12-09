@@ -20,7 +20,7 @@ namespace tournament_scheduler.Services
 
         public async Task<List<Game>> create_schedule(int tournament_id, Create_tournament_request tournament_details)
         {
-            var teams = await _db.getRegisteredTeams(tournament_id)
+            var teams = await _db.getRegisteredTeams(tournament_id, includeAllTeams: false)
                 ?? throw new KeyNotFoundException("Tournament not found.");
             var teamIds = tournament_details.Team_ids.ToHashSet();
             var selectedTeams = teams.teams.Where(team => teamIds.Contains(team.team_id)).ToList();
