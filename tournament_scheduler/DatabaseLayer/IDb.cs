@@ -12,8 +12,8 @@ namespace tournament_scheduler.DatabaseLayer
         Task<Edit_team_response> EditTeam(int team_id, Edit_team_request edit_Team_Request);
         Task DeleteTeam(int team_id);
         Task DeleteTournament(int tournament_id);
-        Task putSchedule(int tournament_id, List<Game> schedule);
-        Task updateTeam(Team team);
-        Task createTeam();
+        Task putSchedule(int tournament_id, Create_tournament_request request, List<Game> schedule);
+        Task createTeam(Create_team_request create_Team_Request);
+        Task updateTeam(int team_id, int division_id, string division_name);
     }
 }

@@ -52,6 +52,15 @@ namespace tournament_scheduler.Services
                     (teams[2 - 1], teams[3 - 1]) });
             }    
 
+            else
+            {
+                for (var home = 0; home < teams.Count; home++)
+                {
+                    for (var away = home + 1; away < teams.Count; away++)
+                        matchups.Add((teams[home], teams[away]));
+                }
+            }
+
             return matchups;
         }
     }

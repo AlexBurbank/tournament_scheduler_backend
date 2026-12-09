@@ -42,12 +42,6 @@ namespace tournament_scheduler.Services
         }
 
         // This method is here because maybe in the future I need to manipulate the database data and I don't to do it in the API
-        public async Task<Edit_team_response> editTeam(int team_id, Edit_team_request edit_Team_Request)
-        {
-            return await _db.EditTeam(team_id, edit_Team_Request);
-        }
-
-        // This method is here because maybe in the future I need to manipulate the database data and I don't to do it in the API
         public async Task DeleteTeam(int team_id)
         {
             await _db.DeleteTeam(team_id);
@@ -59,28 +53,20 @@ namespace tournament_scheduler.Services
             await _db.DeleteTournament(tournament_id);
         }
 
-        public async Task<List<Game>> create_Schedule(int tournament_id, Create_tournament_request tournament_details)
+        public async Task<Create_schedule_response> create_Schedule(int tournament_id, Create_tournament_request tournament_details)
         {
             IList<(int, int)> team_combinations = new List<(int, int)>(); // tuple of team IDs for each match
 
             var validation_result = _validation_Services.validate(tournament_id, tournament_details);
             if (!validation_result.Valid)
             {
-                throw new Exception(validation_result.ErrorMessage);
+                throw new ArgumentException(validation_result.ErrorMessage);
             }
 
-            var schedule = await _schedule_Creation_Services.create_schedule(tournament_id, tournament_details); // TODO: This is a placeholder for now, but will be changed to the actual matches in the future
+            var schedule = await _schedule_Creation_Services.create_schedule(tournament_id, tournament_details);
+            await _db.putSchedule(tournament_id, tournament_details, schedule);
 
-            List<Venue_availability> venue_availabilities;
-            List<List<List<int>>> matches;
-            await _db.putSchedule(tournament_id, schedule);
-            //var enough_venue_time = _validation_Services.enoughVenueTime(tentitive_schedule, venue_availabilities, tournament_details.Venue_ids, matches, );
-            //if (!enough_venue_time)
-            //{
-            //    throw new Exception("Not enough venue time available for the tournament.");
-            //}
-
-            return schedule;
+            return new Create_schedule_response(tournament_id, "Schedule created successfully", schedule.Count, schedule);
         }
     }
 }

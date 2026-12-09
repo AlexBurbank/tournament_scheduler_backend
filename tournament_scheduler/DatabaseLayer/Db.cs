@@ -1,5 +1,6 @@
 ﻿using dotenv.net;
 using Npgsql;
+using System.Numerics;
 using tournament_scheduler.Models;
 using tournament_scheduler.Models.Requests;
 using tournament_scheduler.Models.Responses;
@@ -129,53 +130,33 @@ namespace tournament_scheduler.DatabaseLayer
             return response;
         }
 
-        public async Task<Edit_team_response> EditTeam(int team_id, Edit_team_request edit_Team_Request)
+        public async Task<Edit_team_response> EditTeam(int team_id, Edit_team_request request)
         {
-            var conn = new NpgsqlConnection(conn_string);
+            var patch = new Dictionary<string, object>();
+            if (!string.IsNullOrWhiteSpace(request.team_name))
+                patch["team_name"] = request.team_name.Trim();
+            if (request.coach_id != 0)
+                patch["coach_id"] = request.coach_id;
+            if (request.age_group_id != 0)
+                patch["age_group_id"] = request.age_group_id;
 
-            try
-            {
-                await conn.OpenAsync();
+            await using var conn = new NpgsqlConnection(conn_string);
+            await conn.OpenAsync();
 
-                var get_team_cmd = new NpgsqlCommand($"SELECT * FROM vw_teams WHERE team_id = {team_id}", conn);
+            const string sql = "SELECT * FROM final_project.update_team(@team_id, @patch)";
+            await using var cmd = new NpgsqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("team_id", team_id);
+            cmd.Parameters.AddWithValue("patch", NpgsqlTypes.NpgsqlDbType.Jsonb,
+                System.Text.Json.JsonSerializer.Serialize(patch));
 
-                var team_reader = await get_team_cmd.ExecuteReaderAsync();
+            await using var reader = await cmd.ExecuteReaderAsync();
+            if (!await reader.ReadAsync())
+                throw new KeyNotFoundException($"Team {team_id} was not found.");
 
-                while (await team_reader.ReadAsync())
-                {
-                    var team_name = team_reader.GetString(2);
-                    var coach_id = team_reader.GetInt32(3);
-                    var coach_name = team_reader.GetString(4);
-                    var coach_email = team_reader.GetString(5);
-                    var age_group_id = team_reader.GetInt32(6);
-                    var age_group = team_reader.GetString(7);
-
-                    if (edit_Team_Request.team_name != "")
-                    {
-                        team_name = edit_Team_Request.team_name;
-                    }
-
-                    if (edit_Team_Request.coach_id != 0)
-                    {
-                        coach_id = edit_Team_Request.coach_id;
-                    }
-
-                    if (edit_Team_Request.age_group_id != 0)
-                    {
-                        age_group_id = edit_Team_Request.age_group_id;
-                    }
-
-                    var update_team_cmd = new NpgsqlCommand($"UPDATE SET team_name={team_name}, coach_id={coach_id}, age_group_id={age_group_id} vw_teams WHERE team_id = {team_id}", conn);
-
-                    var team_without_division_info = new Team_without_division_info(team_id, team_name, coach_id, coach_name, coach_email, age_group_id, age_group);
-                }
-
-                return null;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Error opening database connection: {ex.Message}");
-            }
+            var team = new Team_without_division_info(reader.GetInt32(0), reader.GetString(1),
+                reader.GetInt32(2), reader.GetString(3), reader.GetString(4),
+                reader.GetInt32(5), reader.GetString(6));
+            return new Edit_team_response("Team updated.", team);
         }
 
         public async Task DeleteTeam(int team_id)
@@ -218,7 +199,53 @@ namespace tournament_scheduler.DatabaseLayer
             }
         }
 
-        public async Task putSchedule(int tournament_id, List<Game> schedule)
+        public async Task putSchedule(int tournament_id, Create_tournament_request request, List<Game> schedule)
+        {
+            const string sql = """
+                CALL final_project.save_tournament_schedule(@tournament_id, @team_ids, @venue_ids,
+                    @format, @duration, @buffer, @rest, @timezone, @slots)
+                """;
+            var settings = request.Schedule_settings;
+            var slots = schedule.Select(game => new
+            {
+                game.home_team_id,
+                game.away_team_id,
+                game.venue_id,
+                game.start_time,
+                game.end_time
+            });
+
+            await using var conn = new NpgsqlConnection(conn_string);
+            await conn.OpenAsync();
+            await using var cmd = new NpgsqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("tournament_id", tournament_id);
+            cmd.Parameters.AddWithValue("team_ids", request.Team_ids);
+            cmd.Parameters.AddWithValue("venue_ids", request.Venue_ids);
+            cmd.Parameters.AddWithValue("format", settings.format);
+            cmd.Parameters.AddWithValue("duration", settings.match_duration_minutes);
+            cmd.Parameters.AddWithValue("buffer", settings.buffer_minutes);
+            cmd.Parameters.AddWithValue("rest", settings.minimum_rest_minutes);
+            cmd.Parameters.AddWithValue("timezone", settings.timezone);
+            cmd.Parameters.AddWithValue("slots", NpgsqlTypes.NpgsqlDbType.Jsonb, System.Text.Json.JsonSerializer.Serialize(slots));
+            await cmd.ExecuteNonQueryAsync();
+        }
+
+        public async Task createTeam(Create_team_request request)
+        {
+            const string sql = "CALL final_project.create_team(@name, @coach_id, @age_group_id, @division_id, NULL)";
+            await using var conn = new NpgsqlConnection(conn_string);
+            await conn.OpenAsync();
+
+            await using var cmd = new NpgsqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("name", request._name);
+            cmd.Parameters.AddWithValue("coach_id", request._coach_id);
+            cmd.Parameters.AddWithValue("age_group_id", request._age_group_id);
+            cmd.Parameters.AddWithValue("division_id", NpgsqlTypes.NpgsqlDbType.Integer,
+                (object?)request._division_id ?? DBNull.Value);
+            await cmd.ExecuteNonQueryAsync();
+        }
+
+        public async Task updateTeam(int team_id, int division_id, string division_name)
         {
             var conn = new NpgsqlConnection(conn_string);
 
@@ -226,33 +253,13 @@ namespace tournament_scheduler.DatabaseLayer
             {
                 await conn.OpenAsync();
 
-                foreach (var game in schedule)
-                {
-                    var insert_team_cmd = new NpgsqlCommand($"INSERT INTO matches VALUES " +
-                            $"({tournament_id}, " +
-                            $"({game.home_team_id}, " +
-                            $"{game.away_team_id}, " +
-                            $"{game.venue_id}, " +
-                            $"{game.start_time}, " +
-                            $"{game.end_time})", conn);
-
-                    insert_team_cmd.ExecuteReader();
-                }
+                var update_team_cmd = new NpgsqlCommand($"UPDATE SET division_id={division_id}, division_name=\"{division_name}\" vw_teams WHERE team_id = {team_id}", conn);
+                await update_team_cmd.ExecuteReaderAsync();
             }
             catch (Exception ex)
             {
-                throw new Exception($"Error storing the schedule in the database: {ex.Message}");
+                throw new Exception($"Error opening database connection: {ex.Message}");
             }
-        }
-
-        public Task updateTeam(Team team)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task createTeam()
-        {
-            throw new NotImplementedException();
         }
     }
 }

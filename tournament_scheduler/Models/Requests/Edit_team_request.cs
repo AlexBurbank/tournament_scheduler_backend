@@ -4,11 +4,11 @@ namespace tournament_scheduler.Models.Requests
 {
     public class Edit_team_request
     {
-        public Edit_team_request(string team_name, int coach_id, int age_group_id)
+        public Edit_team_request()
         {
-            this.team_name = team_name;
-            this.coach_id = coach_id;
-            this.age_group_id = age_group_id;
+            team_name = "";
+            coach_id = 0;
+            age_group_id = 0;
         }
 
         public string team_name { get; set; }

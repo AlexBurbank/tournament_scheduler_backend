@@ -6,8 +6,8 @@ namespace tournament_scheduler.Services
 {
     public class Games_service : IGames_service
     {
-        private readonly Game_helper_service _game_helper_service;
-        public Games_service(Game_helper_service game_Helper_Service)
+        private readonly IGame_helper_service _game_helper_service;
+        public Games_service(IGame_helper_service game_Helper_Service)
         {
             _game_helper_service = game_Helper_Service;
         }

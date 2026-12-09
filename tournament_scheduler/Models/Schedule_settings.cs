@@ -11,6 +11,7 @@
         }
         
         public string format { get; set; }
+        public string timezone { get; set; } = "America/Los_Angeles";
         public int match_duration_minutes { get; set; }
         public int buffer_minutes { get; set; }
         public int minimum_rest_minutes { get; set; }

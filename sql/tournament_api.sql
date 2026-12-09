@@ -14,7 +14,7 @@ FROM final_project.tournament_teams tt
 JOIN final_project.teams t USING (team_id)
 JOIN final_project.coaches c ON c.coach_id = t.coach_id
 JOIN final_project.agegroups a ON a.age_group_id = t.age_group_id
-LEFT JOIN final_project.divisions d ON d.division_id = tt.division_id;
+LEFT JOIN final_project.divisions d ON d.division_id = COALESCE(tt.division_id, t.division_id);
 
 CREATE OR REPLACE VIEW final_project.vw_tournament_info AS
 SELECT t.tournament_id, t.tournament_name, t.start_date, t.end_date,
@@ -95,12 +95,13 @@ DECLARE
     current_age_group integer;
     new_age_group integer;
     new_coach integer;
+    new_division integer;
 BEGIN
     IF jsonb_typeof(p_patch) IS DISTINCT FROM 'object' THEN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'INVALID_REQUEST';
     END IF;
     IF p_patch = '{}'::jsonb
-       OR p_patch - ARRAY['team_name', 'coach_id', 'age_group_id'] <> '{}'::jsonb
+       OR p_patch - ARRAY['team_name', 'coach_id', 'age_group_id', 'division_id'] <> '{}'::jsonb
        OR (p_patch ? 'team_name' AND (
            jsonb_typeof(p_patch->'team_name') <> 'string'
            OR p_patch->>'team_name' !~ '[^[:space:]]'
@@ -138,7 +139,7 @@ BEGIN
         END IF;
         IF new_age_group IS DISTINCT FROM current_age_group AND (
             EXISTS (SELECT 1 FROM final_project.tournament_teams tt
-                    WHERE tt.team_id = p_team_id AND tt.division_id IS NOT NULL)
+                    WHERE tt.team_id = p_team_id AND to_jsonb(tt)->>'division_id' IS NOT NULL)
             OR EXISTS (SELECT 1 FROM final_project.matches m
                        WHERE p_team_id IN (m.home_team_id, m.away_team_id))
         ) THEN
@@ -147,10 +148,23 @@ BEGIN
         END IF;
     END IF;
 
+    IF p_patch ? 'division_id' AND p_patch->'division_id' <> 'null'::jsonb THEN
+        IF jsonb_typeof(p_patch->'division_id') <> 'number'
+           OR p_patch->>'division_id' !~ '^[1-9][0-9]{0,9}$' THEN
+            RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'INVALID_DIVISION';
+        END IF;
+        SELECT d.division_id INTO new_division FROM final_project.divisions d
+        WHERE d.division_id = (p_patch->>'division_id')::bigint FOR KEY SHARE;
+        IF NOT FOUND THEN
+            RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'INVALID_DIVISION';
+        END IF;
+    END IF;
+
     UPDATE final_project.teams t
     SET team_name = COALESCE(p_patch->>'team_name', t.team_name),
         coach_id = COALESCE(new_coach, t.coach_id),
-        age_group_id = COALESCE(new_age_group, t.age_group_id)
+        age_group_id = COALESCE(new_age_group, t.age_group_id),
+        division_id = CASE WHEN p_patch ? 'division_id' THEN new_division ELSE t.division_id END
     WHERE t.team_id = p_team_id;
 
     RETURN QUERY
