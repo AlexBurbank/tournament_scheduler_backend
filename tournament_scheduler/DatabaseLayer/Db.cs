@@ -79,7 +79,7 @@ namespace tournament_scheduler.DatabaseLayer
             {
                 await conn.OpenAsync();
 
-                var cmd = new NpgsqlCommand("SELECT * from vw_teams", conn);
+                var cmd = new NpgsqlCommand("SELECT * from tournament.vw_teams", conn);
 
                 var reader = await cmd.ExecuteReaderAsync();
 
@@ -223,7 +223,7 @@ namespace tournament_scheduler.DatabaseLayer
                         age_group_id = edit_Team_Request.age_group_id;
                     }
 
-                    var update_team_cmd = new NpgsqlCommand($"UPDATE SET team_name=\"{team_name}\", coach_id={coach_id}, age_group_id={age_group_id} vw_teams WHERE team_id = {team_id}", conn);
+                    var update_team_cmd = new NpgsqlCommand($"UPDATE tournament.teams SET team_name=\"{team_name}\", coach_id={coach_id}, age_group_id={age_group_id} WHERE team_id = {team_id}", conn);
                     await update_team_cmd.ExecuteReaderAsync();
 
                     var team_without_division_info = new Team_without_division_info(team_id, team_name, coach_id, coach_name, coach_email, age_group_id, age_group);
@@ -245,7 +245,7 @@ namespace tournament_scheduler.DatabaseLayer
             {
                 await conn.OpenAsync();
 
-                var delete_team_cmd = new NpgsqlCommand($"DELETE FROM vw_teams WHERE team_id = {team_id}", conn);
+                var delete_team_cmd = new NpgsqlCommand($"DELETE FROM tournament.teams WHERE team_id = {team_id}", conn);
 
                 await delete_team_cmd.ExecuteReaderAsync();
             }
@@ -263,9 +263,9 @@ namespace tournament_scheduler.DatabaseLayer
             {
                 await conn.OpenAsync();
 
-                var delete_from_teams_table_cmd = new NpgsqlCommand($"DELETE FROM vw_teams WHERE tournament_id = {tournament_id}", conn);
-                var delete_from_venues_table_cmd = new NpgsqlCommand($"DELETE FROM vw_venues WHERE tournament_id = {tournament_id}", conn);
-                var delete_from_tournament_info_table_cmd = new NpgsqlCommand($"DELETE FROM vw_tournament_info WHERE tournament_id = {tournament_id}", conn);
+                var delete_from_teams_table_cmd = new NpgsqlCommand($"DELETE FROM tournament.teams WHERE tournament_id = {tournament_id}", conn);
+                var delete_from_venues_table_cmd = new NpgsqlCommand($"DELETE FROM tournament.venues WHERE tournament_id = {tournament_id}", conn);
+                var delete_from_tournament_info_table_cmd = new NpgsqlCommand($"DELETE FROM tournament.tournament_info WHERE tournament_id = {tournament_id}", conn);
 
                 await delete_from_teams_table_cmd.ExecuteReaderAsync();
                 await delete_from_venues_table_cmd.ExecuteReaderAsync();
@@ -334,7 +334,7 @@ namespace tournament_scheduler.DatabaseLayer
             {
                 await conn.OpenAsync();
 
-                var update_team_cmd = new NpgsqlCommand($"UPDATE SET division_id={division_id}, division_name=\"{division_name}\" vw_teams WHERE team_id = {team_id}", conn);
+                var update_team_cmd = new NpgsqlCommand($"UPDATE tournament.teams SET division_id={division_id} WHERE team_id = {team_id}", conn);
                 await update_team_cmd.ExecuteReaderAsync();
             }
             catch (Exception ex)
