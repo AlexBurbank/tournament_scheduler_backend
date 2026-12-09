@@ -69,7 +69,8 @@ namespace tournament_scheduler.Services
                 {
                     foreach (var team in divisions)
                     {
-                        await _db.updateTeam(team);
+                        // Division_id and division_name can be null but if they are, put 0 and "" respectively. Division_id and division_name are not null here
+                        await _db.updateTeam(team.team_id, team.division_id ?? 0, team.division_name ?? ""); // need the put the division info in because at this point division info is not there.
                     }
                 }
             }

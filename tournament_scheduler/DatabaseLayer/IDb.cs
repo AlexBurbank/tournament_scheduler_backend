@@ -13,7 +13,7 @@ namespace tournament_scheduler.DatabaseLayer
         Task DeleteTeam(int team_id);
         Task DeleteTournament(int tournament_id);
         Task putSchedule(int tournament_id, List<Game> schedule);
-        Task updateTeam(Team team);
-        Task createTeam();
+        Task createTeam(string team_name, int coach_id, int age_group_id, int division_id);
+        Task updateTeam(int team_id, int division_id, string division_name);
     }
 }

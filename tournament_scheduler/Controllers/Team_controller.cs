@@ -8,11 +8,11 @@ namespace tournament_scheduler.Controllers
     [Route("teams")]
     public class Team_controller : ControllerBase
     {    
-        private readonly ITournament_scheduler_services _tournament_scheduler_services;
+        private readonly Iteam_services _team_services;
 
-        public Team_controller(ITournament_scheduler_services tournament_Scheduler_Services) // registered with app, replaces ITournament_scheduler_services with instance of Tournament_scheduler_services
+        public Team_controller(Iteam_services team_Services) // registered with app, replaces ITournament_scheduler_services with instance of Tournament_scheduler_services
         {
-            _tournament_scheduler_services = tournament_Scheduler_Services;
+            _team_services = team_Services;
         }
 
         [HttpPatch]
@@ -21,9 +21,25 @@ namespace tournament_scheduler.Controllers
         {
             try
             {
-                var edit_team_response = await _tournament_scheduler_services.editTeam(team_id, edit_team_request); // TODO: Should be changed later to needing a tournament_id
+                var edit_team_response = await _team_services.editTeam(team_id, edit_team_request);
 
                 return StatusCode(200, edit_team_response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        [Route("create")]
+        public async Task<ObjectResult> createTeam([FromBody] string team_name, [FromBody] int coach_id, [FromBody] int age_group_id, int division_id)
+        {
+            try
+            {
+                await _team_services.createTeam(team_name, coach_id, age_group_id, division_id);
+
+                return StatusCode(200, "Team successfully created");
             }
             catch (Exception ex)
             {

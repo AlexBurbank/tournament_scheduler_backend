@@ -1,5 +1,6 @@
 ﻿using dotenv.net;
 using Npgsql;
+using System.Numerics;
 using tournament_scheduler.Models;
 using tournament_scheduler.Models.Requests;
 using tournament_scheduler.Models.Responses;
@@ -223,6 +224,7 @@ namespace tournament_scheduler.DatabaseLayer
                     }
 
                     var update_team_cmd = new NpgsqlCommand($"UPDATE SET team_name={team_name}, coach_id={coach_id}, age_group_id={age_group_id} vw_teams WHERE team_id = {team_id}", conn);
+                    await update_team_cmd.ExecuteReaderAsync();
 
                     var team_without_division_info = new Team_without_division_info(team_id, team_name, coach_id, coach_name, coach_email, age_group_id, age_group);
                 }
@@ -302,14 +304,43 @@ namespace tournament_scheduler.DatabaseLayer
             }
         }
 
-        public Task updateTeam(Team team)
+        public async Task createTeam(string team_name, int coach_id, int age_group_id, int division_id)
         {
-            throw new NotImplementedException();
+            var conn = new NpgsqlConnection(conn_string);
+
+            try
+            {
+                await conn.OpenAsync();
+
+                var insert_team_cmd = new NpgsqlCommand($"INSERT INTO vw_teams VALUES " +
+                            $"({team_name}, " +
+                            $"{coach_id}, " +
+                            $"{age_group_id}, " +
+                            $"{division_id})", conn);
+
+                await insert_team_cmd.ExecuteReaderAsync();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error opening database connection: {ex.Message}");
+            }
         }
 
-        public Task createTeam()
+        public async Task updateTeam(int team_id, int division_id, string division_name)
         {
-            throw new NotImplementedException();
+            var conn = new NpgsqlConnection(conn_string);
+
+            try
+            {
+                await conn.OpenAsync();
+
+                var update_team_cmd = new NpgsqlCommand($"UPDATE SET division_id={division_id}, division_name={division_name} vw_teams WHERE team_id = {team_id}", conn);
+                await update_team_cmd.ExecuteReaderAsync();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error opening database connection: {ex.Message}");
+            }
         }
     }
 }
