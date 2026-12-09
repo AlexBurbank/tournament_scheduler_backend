@@ -193,6 +193,7 @@ DECLARE
     venue_buffer interval;
     team_rest interval;
     expected_pairs bigint;
+    locked_teams bigint;
     division_group record;
     new_division_id integer;
 BEGIN
@@ -215,16 +216,6 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = 'P0001', MESSAGE = 'SCHEDULE_ALREADY_EXISTS';
     END IF;
 
-    IF (SELECT count(DISTINCT id) FROM unnest(p_team_ids) AS selected(id)) < 2
-       OR EXISTS (
-           SELECT 1 FROM unnest(p_team_ids) AS selected(id)
-           WHERE NOT EXISTS (
-               SELECT 1 FROM final_project.tournament_teams tt
-               WHERE tt.tournament_id = p_tournament_id AND tt.team_id = selected.id
-           )
-       ) THEN
-        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'INVALID_TEAM_SELECTION';
-    END IF;
     IF COALESCE(cardinality(p_venue_ids), 0) = 0 OR EXISTS (
         SELECT 1 FROM unnest(p_venue_ids) AS selected(id)
         WHERE NOT EXISTS (
@@ -238,6 +229,10 @@ BEGIN
     -- Coordinate with PATCH, which locks the team row before changing its age group.
     PERFORM 1 FROM final_project.teams
     WHERE team_id = ANY(p_team_ids) ORDER BY team_id FOR UPDATE;
+    GET DIAGNOSTICS locked_teams = ROW_COUNT;
+    IF locked_teams < 2 OR locked_teams <> cardinality(p_team_ids) THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'INVALID_TEAM_SELECTION';
+    END IF;
 
     IF EXISTS (
         SELECT 1 FROM final_project.teams WHERE team_id = ANY(p_team_ids)
@@ -299,6 +294,11 @@ BEGIN
     ) THEN
         RAISE EXCEPTION USING ERRCODE = 'P0001', MESSAGE = 'INSUFFICIENT_AVAILABILITY';
     END IF;
+
+    -- Registrations and matches commit together after schedule validation.
+    INSERT INTO final_project.tournament_teams (tournament_id, team_id)
+    SELECT p_tournament_id, id FROM unnest(p_team_ids) AS selected(id)
+    ON CONFLICT (tournament_id, team_id) DO NOTHING;
 
     FOR division_group IN
         SELECT t.age_group_id, a.age_group

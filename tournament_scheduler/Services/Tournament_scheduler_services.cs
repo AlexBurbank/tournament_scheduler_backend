@@ -53,6 +53,11 @@ namespace tournament_scheduler.Services
             await _db.DeleteTournament(tournament_id);
         }
 
+        public Task<List<Tournament_summary>> GetTournaments() => _db.GetTournaments();
+
+        public Task<List<Game>?> GetTournamentMatches(int tournament_id) =>
+            _db.GetTournamentMatches(tournament_id);
+
         public async Task<Create_schedule_response> create_Schedule(int tournament_id, Create_tournament_request tournament_details)
         {
             IList<(int, int)> team_combinations = new List<(int, int)>(); // tuple of team IDs for each match
@@ -64,9 +69,9 @@ namespace tournament_scheduler.Services
             }
 
             var schedule = await _schedule_Creation_Services.create_schedule(tournament_id, tournament_details);
-            await _db.putSchedule(tournament_id, tournament_details, schedule);
+            var savedTournamentId = await _db.putSchedule(tournament_id, tournament_details, schedule);
 
-            return new Create_schedule_response(tournament_id, "Schedule created successfully", schedule.Count, schedule);
+            return new Create_schedule_response(savedTournamentId, "Schedule created successfully", schedule.Count, schedule);
         }
     }
 }

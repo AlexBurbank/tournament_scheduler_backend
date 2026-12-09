@@ -2,10 +2,10 @@
 {
     public class Create_schedule_response
     {
-        private readonly int tournament_id;
-        private readonly string message;
-        private readonly int match_count;
-        private readonly List<Game> matches;
+        public int tournament_id { get; }
+        public string message { get; }
+        public int match_count { get; }
+        public List<Game> matches { get; }
 
         public Create_schedule_response(int tournament_id, string successfulMessage, int gameCount, List<Game> schedule)
         {

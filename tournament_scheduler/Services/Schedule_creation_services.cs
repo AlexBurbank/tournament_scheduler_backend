@@ -20,12 +20,13 @@ namespace tournament_scheduler.Services
 
         public async Task<List<Game>> create_schedule(int tournament_id, Create_tournament_request tournament_details)
         {
-            var teams = await _db.getRegisteredTeams(tournament_id, includeAllTeams: false)
+            // The save procedure registers the selected teams after validating the schedule.
+            var teams = await _db.getRegisteredTeams(tournament_id, includeAllTeams: true)
                 ?? throw new KeyNotFoundException("Tournament not found.");
             var teamIds = tournament_details.Team_ids.ToHashSet();
             var selectedTeams = teams.teams.Where(team => teamIds.Contains(team.team_id)).ToList();
             if (selectedTeams.Count != teamIds.Count || selectedTeams.Count < 2)
-                throw new ArgumentException("Select at least two teams registered for this tournament.");
+                throw new ArgumentException("Select at least two existing teams.");
 
             var groups = selectedTeams.GroupBy(team => team.age_group_id)
                 .OrderBy(group => group.Key)
@@ -52,6 +53,7 @@ namespace tournament_scheduler.Services
             var teamReadyAt = new Dictionary<int, DateTime>();
             var venueReadyAt = new Dictionary<int, DateTime>();
 
+            // Fill slots in time order, keeping each team’s rest period and venue’s turnaround time.
             foreach (var slot in slots.OrderBy(slot => slot.start_time).ThenBy(slot => slot.venue_id))
             {
                 if (slot.start_time < venueReadyAt.GetValueOrDefault(slot.venue_id))

@@ -8,6 +8,8 @@
             Venue_ids = Array.Empty<int>();
             Schedule_settings = new Schedule_settings();
         }
+        // When populated, the route ID identifies the template for a new tournament.
+        public string? Tournament_name { get; set; }
         public int[] Team_ids { get; set; }
         public int[] Venue_ids { get; set; }
         public Schedule_settings Schedule_settings { get; set; }

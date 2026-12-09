@@ -66,6 +66,38 @@ namespace tournament_scheduler.Controllers
             }
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetTournaments()
+        {
+            return Ok(new { tournaments = await _tournament_scheduler_services.GetTournaments() });
+        }
+
+        [HttpDelete("{tournament_id:int}")]
+        public async Task<IActionResult> DeleteTournament([FromRoute] int tournament_id)
+        {
+            try
+            {
+                await _tournament_scheduler_services.DeleteTournament(tournament_id);
+                return NoContent();
+            }
+            // The deployed and repository procedures report a missing tournament with different SQL states.
+            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.NoDataFound ||
+                (ex.SqlState == PostgresErrorCodes.RaiseException && ex.MessageText == $"Tournament {tournament_id} does not exist"))
+            {
+                return NotFound(new { error = "Tournament not found." });
+            }
+        }
+
+        [HttpGet("{tournament_id:int}/matches")]
+        public async Task<IActionResult> GetMatches([FromRoute] int tournament_id)
+        {
+            var matches = await _tournament_scheduler_services.GetTournamentMatches(tournament_id);
+            if (matches is null)
+                return NotFound(new { error = "Tournament not found." });
+
+            return Ok(new { tournament_id, matches });
+        }
+
         [HttpPost]
         [Route("{tournament_id}/schedule")]
         public async Task<ObjectResult> createSchedule([FromRoute] int tournament_id, [FromBody] Create_tournament_request tournament_details)

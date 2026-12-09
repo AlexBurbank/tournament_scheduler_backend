@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Npgsql;
 using tournament_scheduler.Interfaces;
 using tournament_scheduler.Models.Requests;
 
@@ -28,6 +29,26 @@ namespace tournament_scheduler.Controllers
             catch (Exception ex)
             {
                 return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpDelete("{team_id:int}")]
+        public async Task<IActionResult> DeleteTeam([FromRoute] int team_id)
+        {
+            try
+            {
+                if (!await _team_services.DeleteTeam(team_id))
+                    return NotFound(new { error = "Team not found." });
+
+                return NoContent();
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { error = ex.Message });
+            }
+            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
+            {
+                return Conflict(new { error = "This team is referenced by another record and cannot be deleted." });
             }
         }
 

@@ -15,6 +15,8 @@ namespace tournament_scheduler.Services
             _db = db;
         }
 
+        public Task<bool> DeleteTeam(int team_id) => _db.DeleteTeam(team_id);
+
         // This method is here because maybe in the future I need to manipulate the database data and I don't to do it in the API
         public async Task createTeam(Create_team_request create_Team_Request)
         {
