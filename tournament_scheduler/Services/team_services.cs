@@ -16,9 +16,9 @@ namespace tournament_scheduler.Services
         }
 
         // This method is here because maybe in the future I need to manipulate the database data and I don't to do it in the API
-        public async Task createTeam(string team_name, int coach_id, int age_group_id, int division_id)
+        public async Task createTeam(Create_team_request create_Team_Request)
         {
-            await _db.createTeam(team_name, coach_id, age_group_id, division_id);
+            await _db.createTeam(create_Team_Request);
         }
 
         // This method is here because maybe in the future I need to manipulate the database data and I don't to do it in the API

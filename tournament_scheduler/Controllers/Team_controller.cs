@@ -33,11 +33,11 @@ namespace tournament_scheduler.Controllers
 
         [HttpPost]
         [Route("create")]
-        public async Task<ObjectResult> createTeam([FromBody] string team_name, [FromBody] int coach_id, [FromBody] int age_group_id, int division_id)
+        public async Task<ObjectResult> createTeam([FromBody] Create_team_request create_team_request)
         {
             try
             {
-                await _team_services.createTeam(team_name, coach_id, age_group_id, division_id);
+                await _team_services.createTeam(create_team_request);
 
                 return StatusCode(200, "Team successfully created");
             }

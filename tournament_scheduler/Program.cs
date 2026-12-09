@@ -26,6 +26,7 @@ builder.Services.AddScoped<ITeam_distributor_service, Team_distributor_service>(
 builder.Services.AddScoped<ISchedule_populator_service, Schedule_populator_service>();
 
 builder.Services.AddScoped<ITournament_scheduler_services, Tournament_scheduler_services>();
+builder.Services.AddScoped<Iteam_services, team_services>();
 
 var app = builder.Build();
 
