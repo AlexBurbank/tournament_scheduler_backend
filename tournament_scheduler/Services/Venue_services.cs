@@ -12,7 +12,7 @@ namespace tournament_scheduler.Services
             _venueHelperService = venueHelperService;
         }
 
-        public List<Game> lay_games_out_into_venues(List<Tournament_venue> venues, List<(int, int)> matchups, int setupTimeBetweenMatches)
+        public List<Game> lay_games_out_into_venues(List<Tournament_venue> venues, List<(int, int)> matchups, int setupTimeBetweenMatches, int matchDurationMinutes = 90)
         {
             List<List<(int, int)>> schedule_by_venue = new List<List<(int, int)>>();
             //var numGamesByVenue = _venueHelperService.Get_number_of_games_by_venue(venueAvailabilities, setupTimeBetweenMatches);
@@ -24,7 +24,7 @@ namespace tournament_scheduler.Services
             {
                 for (var j = 0; j < venues[i].availability.Count; j++)
                 {
-                    List<(DateTime, DateTime)> gameTimes = _venueHelperService.get_venue_game_times(venues[i].availability[j], setupTimeBetweenMatches);
+                    List<(DateTime, DateTime)> gameTimes = _venueHelperService.get_venue_game_times(venues[i].availability[j], setupTimeBetweenMatches, matchDurationMinutes);
 
                     foreach (var gameTime in gameTimes)
                     {

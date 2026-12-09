@@ -30,15 +30,15 @@ namespace tournament_scheduler.Services
         }
 
         // This method is here because maybe in the future I need to manipulate the database data and I don't to do it in the API
-        public async Task<Get_venues_response> getVenues(int tournament_id)
+        public async Task<Get_venues_response?> getVenues(int tournament_id)
         {
-             return await _db.getTournamentVenueInfo();
+             return await _db.getTournamentVenueInfo(tournament_id);
         }
 
         // This method is here because maybe in the future I need to manipulate the database data and I don't to do it in the API
-        public async Task<Get_tournament_teams_response> getTournamentTeams(int tournament_id)
+        public async Task<Get_tournament_teams_response?> getTournamentTeams(int tournament_id)
         {
-             return await _db.getRegisteredTeams(); // TODO: Should be changed later to needing a tournament_id
+             return await _db.getRegisteredTeams(tournament_id);
         }
 
         // This method is here because maybe in the future I need to manipulate the database data and I don't to do it in the API
@@ -60,10 +60,11 @@ namespace tournament_scheduler.Services
             var validation_result = _validation_Services.validate(tournament_id, tournament_details);
             if (!validation_result.Valid)
             {
-                throw new Exception(validation_result.ErrorMessage);
+                throw new ArgumentException(validation_result.ErrorMessage);
             }
 
-            var schedule = await _schedule_Creation_Services.create_schedule(tournament_details); // TODO: This is a placeholder for now, but will be changed to the actual matches in the future
+            var schedule = await _schedule_Creation_Services.create_schedule(tournament_id, tournament_details);
+            await _db.putSchedule(tournament_id, tournament_details, schedule);
 
             return new Create_schedule_response(tournament_id, "Schedule created successfully", schedule.Count, schedule);
         }

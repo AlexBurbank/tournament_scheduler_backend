@@ -1,9 +1,7 @@
-﻿using System.Net;
 using tournament_scheduler.DatabaseLayer;
 using tournament_scheduler.Interfaces;
 using tournament_scheduler.Models;
 using tournament_scheduler.Models.Requests;
-using tournament_scheduler.Models.Responses;
 
 namespace tournament_scheduler.Services
 {
@@ -11,77 +9,72 @@ namespace tournament_scheduler.Services
     {
         private readonly IDb _db;
         private readonly IGames_service _games_service;
-        private readonly ITeam_distributor_service _team_Distributor_Service;
-        private readonly IVenue_services _venue_Services;
-        private readonly ISchedule_populator_service _schedule_populator_service;
+        private readonly IVenue_services _venue_services;
 
-        public Schedule_creation_services(IDb db, IGames_service games_service, ITeam_distributor_service team_Distributor_Service, IVenue_services venue_Services, ISchedule_populator_service schedule_Populator_Service)
+        public Schedule_creation_services(IDb db, IGames_service games_service, IVenue_services venue_services)
         {
             _db = db;
             _games_service = games_service;
-            _team_Distributor_Service = team_Distributor_Service;
-            _venue_Services = venue_Services;
-            _schedule_populator_service = schedule_Populator_Service;
+            _venue_services = venue_services;
         }
 
-        public async Task<List<Game>> create_schedule(Create_tournament_request tournament_details)
+        public async Task<List<Game>> create_schedule(int tournament_id, Create_tournament_request tournament_details)
         {
-            // Get coaches
-            // Details?
+            var teams = await _db.getRegisteredTeams(tournament_id)
+                ?? throw new KeyNotFoundException("Tournament not found.");
+            var teamIds = tournament_details.Team_ids.ToHashSet();
+            var selectedTeams = teams.teams.Where(team => teamIds.Contains(team.team_id)).ToList();
+            if (selectedTeams.Count != teamIds.Count || selectedTeams.Count < 2)
+                throw new ArgumentException("Select at least two teams registered for this tournament.");
 
-            var tournament_teams_Response = await _db.getRegisteredTeams();
-            var age_groups = new List<List<Team>>();
+            var groups = selectedTeams.GroupBy(team => team.age_group_id)
+                .OrderBy(group => group.Key)
+                .Select(group => group.Select(team => team.team_id).Order().ToList())
+                .ToList();
+            if (groups.Any(group => group.Count < 2))
+                throw new ArgumentException("Select at least two teams in each chosen age group.");
 
-            var grouped_by_age_group = tournament_teams_Response.teams.GroupBy(age_group => age_group.age_group_id).ToList();
-            tournament_teams_Response.teams.Sort((a, b) => a.age_group_id.CompareTo(b.age_group_id));
+            // The save procedure assigns one division per selected age group.
+            var divisions = groups.Select(group => new List<List<int>> { group }).ToList();
+            var matchups = _games_service.interweaveGames(_games_service.createAllGames(divisions));
 
-            foreach (var grouping in grouped_by_age_group)
+            var venueInfo = await _db.getTournamentVenueInfo(tournament_id)
+                ?? throw new KeyNotFoundException("Tournament not found.");
+            var venueIds = tournament_details.Venue_ids.ToHashSet();
+            var venues = venueInfo.venues.Where(venue => venueIds.Contains(venue.venue_id)).ToList();
+            if (venues.Count != venueIds.Count || venues.Count == 0)
+                throw new ArgumentException("Select venues with availability for this tournament.");
+
+            var settings = tournament_details.Schedule_settings;
+            var slots = _venue_services.lay_games_out_into_venues(
+                venues, matchups, settings.buffer_minutes, settings.match_duration_minutes);
+            var schedule = new List<Game>();
+            var teamReadyAt = new Dictionary<int, DateTime>();
+            var venueReadyAt = new Dictionary<int, DateTime>();
+
+            foreach (var slot in slots.OrderBy(slot => slot.start_time).ThenBy(slot => slot.venue_id))
             {
-                var teamsByAgeGroup = new List<int>();
-                var age_group = grouping.Select(team => team).ToList(); // adds just the star_date and end_date from the group
-                age_groups.Add(age_group);
+                if (slot.start_time < venueReadyAt.GetValueOrDefault(slot.venue_id))
+                    continue;
+
+                var index = matchups.FindIndex(matchup =>
+                    slot.start_time >= teamReadyAt.GetValueOrDefault(matchup.Item1) &&
+                    slot.start_time >= teamReadyAt.GetValueOrDefault(matchup.Item2));
+                if (index < 0)
+                    continue;
+
+                (slot.home_team_id, slot.away_team_id) = matchups[index];
+                var readyAt = slot.end_time.AddMinutes(settings.minimum_rest_minutes);
+                teamReadyAt[slot.home_team_id] = readyAt;
+                teamReadyAt[slot.away_team_id] = readyAt;
+                venueReadyAt[slot.venue_id] = slot.end_time.AddMinutes(settings.buffer_minutes);
+                schedule.Add(slot);
+                matchups.RemoveAt(index);
+                if (matchups.Count == 0)
+                    return schedule;
             }
 
-            var evenly_distributed_teams = _team_Distributor_Service.distribute_teams_by_age_group(age_groups);
-
-            var evenly_distributed_teams_just_team_ids = new List<List<List<int>>>();
-
-            foreach (var age_group in evenly_distributed_teams)
-            {
-                var age_group_just_team_ids = new List<List<int>>();
-                foreach (var divisions in age_group)
-                {
-                    var division_just_team_ids = new List<int>();
-                    foreach (var team in divisions)
-                    {
-                        division_just_team_ids.Add(team.team_id);
-                    }
-
-                    age_group_just_team_ids.Add(division_just_team_ids);
-                }
-
-                evenly_distributed_teams_just_team_ids.Add(age_group_just_team_ids);
-            }
-
-            foreach (var age_group in evenly_distributed_teams)
-            {
-                foreach (var divisions in age_group)
-                {
-                    foreach (var team in divisions)
-                    {
-                        // Division_id and division_name can be null but if they are, put 0 and "" respectively. Division_id and division_name are not null here
-                        await _db.updateTeam(team.team_id, team.division_id ?? 0, team.division_name ?? ""); // need the put the division info in because at this point division info is not there.
-                    }
-                }
-            }
-
-            var games = _games_service.createAllGames(evenly_distributed_teams_just_team_ids);
-            var matchups = _games_service.interweaveGames(games);
-            var venueInfo = await _db.getTournamentVenueInfo();
-            var tentitive_schedule = _venue_Services.lay_games_out_into_venues(venueInfo.venues, matchups, tournament_details.Schedule_settings.buffer_minutes); // comes from details
-            (var schedule, var issues) = _schedule_populator_service.populate_schedule_with_teams(tentitive_schedule, matchups);
-
-            return schedule;
+            throw new InvalidOperationException("There was not enough venue availability for a complete schedule.");
         }
     }
 }

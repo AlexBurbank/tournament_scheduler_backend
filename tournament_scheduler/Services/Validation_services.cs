@@ -57,9 +57,18 @@ namespace tournament_scheduler.Services
                 i++;
             }
 
-            if (tournament_details.Schedule_settings.format != "round_robin")
+            if (tournament_details.Schedule_settings?.format != "round_robin")
             {
                 error_dto.ErrorMessage = "Invalid schedule format. Only round_robin is supported.";
+                error_dto.Valid = false;
+                return error_dto;
+            }
+
+            var settings = tournament_details.Schedule_settings;
+            if (settings.match_duration_minutes <= 0 || settings.buffer_minutes < 0 ||
+                settings.minimum_rest_minutes < 0 || string.IsNullOrWhiteSpace(settings.timezone))
+            {
+                error_dto.ErrorMessage = "Specify a positive match duration, nonnegative buffer and rest, and a timezone.";
                 error_dto.Valid = false;
                 return error_dto;
             }

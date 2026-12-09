@@ -14,7 +14,7 @@ namespace TournamentSchedulerTests.UnitTests.Services
     public class Schedule_creation_services_tests
     {
         [Fact]
-        public void create_schedule_1Issue_remaining_not_mocked()
+        public async Task create_schedule_1Issue_remaining_not_mocked()
         {
         Mock<IDb> _db = new Mock<IDb>();
             Game_helper_service game_Helper_Service = new Game_helper_service();
@@ -27,7 +27,7 @@ namespace TournamentSchedulerTests.UnitTests.Services
             Validation_services validation_Services = new Validation_services(_venue_Services);
             ISchedule_populator_service _schedule_populator_service = new Schedule_populator_service(validation_Services);
 
-            Schedule_creation_services schedule_Creation_Services = new Schedule_creation_services(_db.Object, _games_service, _team_Distributor_Service, _venue_Services, _schedule_populator_service);
+            Schedule_creation_services schedule_Creation_Services = new Schedule_creation_services(_db.Object, _games_service, _venue_Services);
 
 
             Get_tournament_teams_response get_Tournament_Teams_Response = new Get_tournament_teams_response();
@@ -48,7 +48,7 @@ namespace TournamentSchedulerTests.UnitTests.Services
             get_Tournament_Teams_Response.teams.Add(new Team(15, "C", 21, "AA", "something@example.com", 324, "12 - 13", 1, "AA"));
             get_Tournament_Teams_Response.teams.Add(new Team(16, "D", 21, "AA", "something@example.com",324, "12 - 13", 1, "AA"));
 
-            _db.Setup(c => c.getRegisteredTeams()).ReturnsAsync(get_Tournament_Teams_Response);
+            _db.Setup(c => c.getRegisteredTeams(1)).ReturnsAsync(get_Tournament_Teams_Response);
 
             Get_venues_response get_Venues_Response = new Get_venues_response();
             var tournament_venue1 = new Tournament_venue(51, "BA");
@@ -84,38 +84,27 @@ namespace TournamentSchedulerTests.UnitTests.Services
                 tournament_venue4,
                 tournament_venue5,
             };
-            _db.Setup(c => c.getTournamentVenueInfo()).ReturnsAsync(get_Venues_Response);
+            _db.Setup(c => c.getTournamentVenueInfo(1)).ReturnsAsync(get_Venues_Response);
 
             Create_tournament_request create_Tournament_Request = new Create_tournament_request();
-            create_Tournament_Request.Team_ids = new List<int>()
-            {
-                1,
-                2,
-                3,
-                4,
-                5,
-            }.ToArray();
+            create_Tournament_Request.Team_ids = [1, 2];
 
             create_Tournament_Request.Schedule_settings.buffer_minutes = 15;
             create_Tournament_Request.Schedule_settings.minimum_rest_minutes = 240;
             create_Tournament_Request.Schedule_settings.match_duration_minutes = 90;
             create_Tournament_Request.Schedule_settings.format = "round_robin";
-            create_Tournament_Request.Venue_ids = new List<int>()
-            {
-                11,
-                12,
-                13,
-                14,
-                15,
-            }.ToArray();
+            create_Tournament_Request.Venue_ids = [51];
 
-            var result = schedule_Creation_Services.create_schedule(create_Tournament_Request);
+            var result = await schedule_Creation_Services.create_schedule(1, create_Tournament_Request);
 
-            Assert.Equal(1, 1);
+            var match = Assert.Single(result);
+            Assert.Equal(1, match.home_team_id);
+            Assert.Equal(2, match.away_team_id);
+            Assert.Equal(51, match.venue_id);
         }
 
         [Fact]
-        public void create_schedule_not_mocked()
+        public async Task create_schedule_not_mocked()
         {
             Mock<IDb> _db = new Mock<IDb>();
             Game_helper_service game_Helper_Service = new Game_helper_service();
@@ -128,7 +117,7 @@ namespace TournamentSchedulerTests.UnitTests.Services
             Validation_services validation_Services = new Validation_services(_venue_Services);
             ISchedule_populator_service _schedule_populator_service = new Schedule_populator_service(validation_Services);
 
-            Schedule_creation_services schedule_Creation_Services = new Schedule_creation_services(_db.Object, _games_service, _team_Distributor_Service, _venue_Services, _schedule_populator_service);
+            Schedule_creation_services schedule_Creation_Services = new Schedule_creation_services(_db.Object, _games_service, _venue_Services);
 
 
             Get_tournament_teams_response get_Tournament_Teams_Response = new Get_tournament_teams_response();
@@ -149,7 +138,7 @@ namespace TournamentSchedulerTests.UnitTests.Services
             get_Tournament_Teams_Response.teams.Add(new Team(15, "C", 21, "AA", "something@example.com", 324, "12 - 13", 1, "AA"));
             get_Tournament_Teams_Response.teams.Add(new Team(16, "D", 21, "AA", "something@example.com", 324, "12 - 13", 1, "AA"));
 
-            _db.Setup(c => c.getRegisteredTeams()).ReturnsAsync(get_Tournament_Teams_Response);
+            _db.Setup(c => c.getRegisteredTeams(1)).ReturnsAsync(get_Tournament_Teams_Response);
 
             Get_venues_response get_Venues_Response = new Get_venues_response();
             var tournament_venue1 = new Tournament_venue(51, "BA");
@@ -191,34 +180,23 @@ namespace TournamentSchedulerTests.UnitTests.Services
                 tournament_venue5,
                 tournament_venue6,
             };
-            _db.Setup(c => c.getTournamentVenueInfo()).ReturnsAsync(get_Venues_Response);
+            _db.Setup(c => c.getTournamentVenueInfo(1)).ReturnsAsync(get_Venues_Response);
 
             Create_tournament_request create_Tournament_Request = new Create_tournament_request();
-            create_Tournament_Request.Team_ids = new List<int>()
-            {
-                1,
-                2,
-                3,
-                4,
-                5,
-            }.ToArray();
+            create_Tournament_Request.Team_ids = [1, 2];
 
             create_Tournament_Request.Schedule_settings.buffer_minutes = 15;
             create_Tournament_Request.Schedule_settings.minimum_rest_minutes = 240;
             create_Tournament_Request.Schedule_settings.match_duration_minutes = 90;
             create_Tournament_Request.Schedule_settings.format = "round_robin";
-            create_Tournament_Request.Venue_ids = new List<int>()
-            {
-                11,
-                12,
-                13,
-                14,
-                15,
-            }.ToArray();
+            create_Tournament_Request.Venue_ids = [51];
 
-            var result = schedule_Creation_Services.create_schedule(create_Tournament_Request);
+            var result = await schedule_Creation_Services.create_schedule(1, create_Tournament_Request);
 
-            Assert.Equal(1, 1);
+            var match = Assert.Single(result);
+            Assert.Equal(1, match.home_team_id);
+            Assert.Equal(2, match.away_team_id);
+            Assert.Equal(51, match.venue_id);
         }
     }
 }

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Npgsql;
 using tournament_scheduler.Interfaces;
 using tournament_scheduler.Models.Requests;
 
@@ -39,7 +40,7 @@ namespace tournament_scheduler.Controllers
             {
                 var venue_info = await _tournament_scheduler_services.getVenues(tournament_id);
 
-                return StatusCode(200, venue_info);
+                return venue_info is null ? NotFound(new { error = "Tournament not found." }) : Ok(venue_info);
             }
             catch (Exception ex)
             {
@@ -55,7 +56,7 @@ namespace tournament_scheduler.Controllers
             {
                 var teams = await _tournament_scheduler_services.getTournamentTeams(tournament_id); // TODO: Should be changed later to needing a tournament_id
 
-                return StatusCode(200, teams);
+                return teams is null ? NotFound(new { error = "Tournament not found." }) : Ok(teams);
             }
             catch (Exception ex)
             {
@@ -72,6 +73,26 @@ namespace tournament_scheduler.Controllers
                 var schedule = await _tournament_scheduler_services.create_Schedule(tournament_id, tournament_details);
 
                 return StatusCode(200, schedule);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { error = ex.Message });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { error = ex.Message });
+            }
+            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.InvalidParameterValue)
+            {
+                return BadRequest(new { error = ex.MessageText });
+            }
+            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.RaiseException)
+            {
+                return Conflict(new { error = ex.MessageText });
             }
             catch (Exception ex)
             {
