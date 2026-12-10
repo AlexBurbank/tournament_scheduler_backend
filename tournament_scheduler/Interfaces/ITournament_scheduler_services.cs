@@ -8,6 +8,7 @@ namespace tournament_scheduler.Interfaces
     {
         Task<Create_schedule_response> create_Schedule(int tournament_id, Create_tournament_request tournament_details);
         Task<Tournament_info> getTournamentInfo();
+        Task<TournamentPageResponse> getTournamentPage(int tournament_id);
         Task<Get_tournament_teams_response> getTournamentTeams(int tournament_id);
         Task<Get_venues_response> getVenues(int tournament_id);
     }

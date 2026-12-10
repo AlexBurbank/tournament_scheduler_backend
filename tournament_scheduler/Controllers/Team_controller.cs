@@ -31,22 +31,6 @@ namespace tournament_scheduler.Controllers
             }
         }
 
-        [HttpPost]
-        [Route("create")]
-        public async Task<ObjectResult> createTeam([FromBody] Create_team_request create_team_request)
-        {
-            try
-            {
-                await _team_services.createTeam(create_team_request);
-
-                return StatusCode(200, "Team successfully created");
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { error = ex.Message });
-            }
-        }
-
         [HttpDelete]
         [Route("{team_id}")]
         public async Task<ObjectResult> deleteTeam([FromBody] Create_team_request create_team_request)
@@ -56,6 +40,22 @@ namespace tournament_scheduler.Controllers
                 //await _team_services.createTeam(create_team_request);
 
                 return StatusCode(200, "Team successfully deleted");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        [Route("create")]
+        public async Task<ObjectResult> createTeam([FromBody] Create_team_request create_team_request)
+        {
+            try
+            {
+                await _team_services.createTeam(create_team_request);
+
+                return StatusCode(200, "Team successfully created");
             }
             catch (Exception ex)
             {

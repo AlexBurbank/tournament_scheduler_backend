@@ -2,13 +2,13 @@
 {
     public class Edit_team_response
     {
-        private readonly string _successful;
-        private readonly Team_without_division_info _updated_team;
+        private readonly string successful;
+        private readonly Team_without_division_info updated_team;
 
         public Edit_team_response(string successful, Team_without_division_info updated_team)
         {
-            _successful = successful;
-            _updated_team = updated_team;
+            this.successful = successful;
+            this.updated_team = updated_team;
         }
     }
 }

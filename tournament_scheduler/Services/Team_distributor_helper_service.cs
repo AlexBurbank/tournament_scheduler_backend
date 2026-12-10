@@ -64,7 +64,7 @@ namespace tournament_scheduler.Services
 
                 for (var i = 0; i < teams_in_age_group.Count; i++)
                 {
-                    teams_in_age_group[i].division_id = i + 1;
+                    teams_in_age_group[i].division_id = 1;
                     division.Add(teams_in_age_group[i]);
                 }
 

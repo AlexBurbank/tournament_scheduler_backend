@@ -291,21 +291,36 @@ namespace tournament_scheduler.DatabaseLayer
         {
             var conn = new NpgsqlConnection(conn_string);
 
+            tournament_id = 1; // Only doing 1 tournament
             try
             {
                 await conn.OpenAsync();
 
+                int match_id = 1;
+
+                var delete_from_matches_table_by_tournament_cmd = new NpgsqlCommand($"DELETE FROM tournament.matches WHERE tournament_id = {tournament_id}", conn);
+
+                await delete_from_matches_table_by_tournament_cmd.ExecuteReaderAsync();
+
+                await conn.CloseAsync();
+                await conn.OpenAsync();
+
                 foreach (var game in schedule)
                 {
-                    var insert_team_cmd = new NpgsqlCommand($"INSERT INTO matches VALUES " +
-                            $"({tournament_id}, " +
-                            $"({game.home_team_id}, " +
-                            $"{game.away_team_id}, " +
-                            $"{game.venue_id}, " +
-                            $"{game.start_time}, " +
-                            $"{game.end_time})", conn);
+                    var insert_cmd = new NpgsqlCommand(
+                        "INSERT INTO tournament.matches (match_id, tournament_id, home_team_id, away_team_id, venue_id, start_time, end_time) " +
+                        "VALUES (@match_id, @tournament_id, @home_team_id, @away_team_id, @venue_id, @start_time, @end_time)",
+                        conn);
+                    insert_cmd.Parameters.AddWithValue("match_id", match_id);
+                    insert_cmd.Parameters.AddWithValue("tournament_id", tournament_id);
+                    insert_cmd.Parameters.AddWithValue("home_team_id", game.home_team_id);
+                    insert_cmd.Parameters.AddWithValue("away_team_id", game.away_team_id);
+                    insert_cmd.Parameters.AddWithValue("venue_id", game.venue_id);
+                    insert_cmd.Parameters.AddWithValue("start_time", game.start_time);
+                    insert_cmd.Parameters.AddWithValue("end_time", game.end_time);
 
-                    insert_team_cmd.ExecuteReader();
+                    await insert_cmd.ExecuteNonQueryAsync();
+                    match_id++;
                 }
             }
             catch (Exception ex)
@@ -323,10 +338,10 @@ namespace tournament_scheduler.DatabaseLayer
                 await conn.OpenAsync();
 
                 var insert_team_cmd = new NpgsqlCommand($"INSERT INTO tournament.teams VALUES " +
-                            $"\"({create_Team_Request._name}\", " +
-                            $"{create_Team_Request._coach_id}, " +
-                            $"{create_Team_Request._age_group_id}, " +
-                            $"{create_Team_Request._division_id})", conn);
+                            $"\"({create_Team_Request.name}\", " +
+                            $"{create_Team_Request.coach_id}, " +
+                            $"{create_Team_Request.age_group_id}, " +
+                            $"{create_Team_Request.division_id})", conn);
 
                 await insert_team_cmd.ExecuteReaderAsync();
             }
@@ -350,6 +365,99 @@ namespace tournament_scheduler.DatabaseLayer
             catch (Exception ex)
             {
                 throw new Exception($"Error opening database connection: {ex.Message}");
+            }
+        }
+
+        public async Task<List<Game>> getMatches(int tournament_id)
+        {
+            var games = new List<Game>();
+
+            var conn = new NpgsqlConnection(conn_string);
+            try
+            {
+                await conn.OpenAsync();
+
+                var cmd = new NpgsqlCommand("SELECT * from tournament.matches", conn);
+
+                var reader = await cmd.ExecuteReaderAsync();
+
+                int i = 0;
+                while (await reader.ReadAsync())
+                {
+                    var game = new Game
+                    {
+                        match_id = reader.GetInt32(0),
+                        home_team_id = reader.GetInt32(2),
+                        away_team_id = reader.GetInt32(3),
+                        venue_id = reader.GetInt32(4),
+                        start_time = reader.GetDateTime(5),
+                        end_time = reader.GetDateTime(6)
+                    };
+
+                    games.Add(game);
+
+                    i++;
+                }
+
+                return games;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error opening database connection: {ex.Message}");
+            }
+        }
+
+        public async Task<TournamentPageResponse> getTournamentPage(int tournament_id)
+        {
+            try
+            {
+                var tournamentVenues = await getTournamentVenueInfo();
+                var team_info = await getRegisteredTeams();
+                var tournament_Info = await getTournamentInfo();
+                var games = await getMatches(tournament_id);
+
+                foreach (var game in games)
+                {
+                    foreach (var team in team_info.teams)
+                    {
+                        if (team.team_id == game.home_team_id)
+                        {
+                            game.home_team_name = team.team_name;
+                        }
+
+                        if (team.team_id == game.away_team_id)
+                        {
+                            game.away_team_name = team.team_name;
+                        }
+                    }
+
+                    foreach (var venue in tournamentVenues.venues)
+                    {
+                        if (venue.venue_id == game.venue_id)
+                        {
+                            game.venue_name = venue.venue_name;
+                        }
+                    }
+                }
+
+                games = games.OrderBy(c => c.start_time).ToList();
+
+                var tournamentPageResponse = new TournamentPageResponse(
+                    tournament_Info.tournament_id,
+                    tournament_Info.tournament_name,
+                    tournament_Info.start_date,
+                    tournament_Info.end_date,
+                    tournament_Info.scoring_rules,
+                    games,
+                    tournamentVenues.venues,
+                    team_info.teams
+                    );
+
+                return tournamentPageResponse;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error trying to create tournament page data: {ex.Message}");
             }
         }
     }

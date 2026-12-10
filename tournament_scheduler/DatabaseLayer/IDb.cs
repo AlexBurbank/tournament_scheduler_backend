@@ -15,5 +15,6 @@ namespace tournament_scheduler.DatabaseLayer
         Task putSchedule(int tournament_id, List<Game> schedule);
         Task createTeam(Create_team_request create_Team_Request);
         Task updateTeam(int team_id, int division_id, string division_name);
+        Task<TournamentPageResponse> getTournamentPage(int tournament_id);
     }
 }

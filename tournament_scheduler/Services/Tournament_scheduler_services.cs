@@ -63,9 +63,18 @@ namespace tournament_scheduler.Services
                 throw new Exception(validation_result.ErrorMessage);
             }
 
-            var schedule = await _schedule_Creation_Services.create_schedule(tournament_details); // TODO: This is a placeholder for now, but will be changed to the actual matches in the future
+            var schedule = await _schedule_Creation_Services.create_schedule(tournament_details);
+
+            schedule.RemoveAll(c => c.away_team_id == 0);
+
+            await _db.putSchedule(tournament_id, schedule);
 
             return new Create_schedule_response(tournament_id, "Schedule created successfully", schedule.Count, schedule);
+        }
+
+        public async Task<TournamentPageResponse> getTournamentPage(int tournament_id)
+        {
+            return await _db.getTournamentPage(tournament_id);
         }
     }
 }

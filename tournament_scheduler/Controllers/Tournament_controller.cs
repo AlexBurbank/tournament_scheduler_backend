@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using tournament_scheduler.Interfaces;
 using tournament_scheduler.Models.Requests;
+using tournament_scheduler.Models.Responses;
 
 namespace tournament_scheduler.Controllers
 {
@@ -16,12 +17,44 @@ namespace tournament_scheduler.Controllers
         }
 
         [HttpGet]
+        [Route("")]
+        public async Task<ObjectResult> getTournamentInfo()
+        {
+            try
+            {
+                var tournament_info = await _tournament_scheduler_services.getTournamentInfo();
+
+                return StatusCode(200, tournament_info);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpGet]
         [Route("{tournament_id}/info")]
         public async Task<ObjectResult> getTournamentInfo([FromRoute] int tournament_id)
         {
             try
             {
                 var tournament_info = await _tournament_scheduler_services.getTournamentInfo();
+
+                return StatusCode(200, tournament_info);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpGet]
+        [Route("{tournament_id}/matches")]
+        public async Task<ObjectResult> getTournamentPage([FromRoute] int tournament_id)
+        {
+            try
+            {
+                TournamentPageResponse tournament_info = await _tournament_scheduler_services.getTournamentPage(tournament_id);
 
                 return StatusCode(200, tournament_info);
             }
@@ -56,6 +89,22 @@ namespace tournament_scheduler.Controllers
                 var teams = await _tournament_scheduler_services.getTournamentTeams(tournament_id); // TODO: Should be changed later to needing a tournament_id
 
                 return StatusCode(200, teams);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpDelete]
+        [Route("{tournament_id}/teams/{team_id}")]
+        public async Task<ObjectResult> deleteTeam()
+        {
+            try
+            {
+                //await _team_services.createTeam(create_team_request);
+
+                return StatusCode(200, "Team successfully deleted");
             }
             catch (Exception ex)
             {
