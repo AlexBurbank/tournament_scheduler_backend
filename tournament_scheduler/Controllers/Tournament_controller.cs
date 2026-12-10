@@ -96,22 +96,6 @@ namespace tournament_scheduler.Controllers
             }
         }
 
-        [HttpDelete]
-        [Route("{tournament_id}/teams/{team_id}")]
-        public async Task<ObjectResult> deleteTeam()
-        {
-            try
-            {
-                //await _team_services.createTeam(create_team_request);
-
-                return StatusCode(200, "Team successfully deleted");
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { error = ex.Message });
-            }
-        }
-
         [HttpPost]
         [Route("{tournament_id}/schedule")]
         public async Task<ObjectResult> createSchedule([FromRoute] int tournament_id, [FromBody] Create_tournament_request tournament_details)

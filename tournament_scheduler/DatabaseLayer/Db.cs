@@ -255,9 +255,17 @@ namespace tournament_scheduler.DatabaseLayer
             {
                 await conn.OpenAsync();
 
+                var delete_team_in_tournament_teams = new NpgsqlCommand($"DELETE FROM tournament.tournament_teams WHERE team_id = {team_id}", conn);
+
+                await delete_team_in_tournament_teams.ExecuteReaderAsync();
+
+                await conn.CloseAsync();
+                await conn.OpenAsync();
+
                 var delete_team_cmd = new NpgsqlCommand($"DELETE FROM tournament.teams WHERE team_id = {team_id}", conn);
 
                 await delete_team_cmd.ExecuteReaderAsync();
+
             }
             catch (Exception ex)
             {
@@ -273,12 +281,8 @@ namespace tournament_scheduler.DatabaseLayer
             {
                 await conn.OpenAsync();
 
-                var delete_from_teams_table_cmd = new NpgsqlCommand($"DELETE FROM tournament.teams WHERE tournament_id = {tournament_id}", conn);
-                var delete_from_venues_table_cmd = new NpgsqlCommand($"DELETE FROM tournament.venues WHERE tournament_id = {tournament_id}", conn);
                 var delete_from_tournament_info_table_cmd = new NpgsqlCommand($"DELETE FROM tournament.tournament_info WHERE tournament_id = {tournament_id}", conn);
 
-                await delete_from_teams_table_cmd.ExecuteReaderAsync();
-                await delete_from_venues_table_cmd.ExecuteReaderAsync();
                 await delete_from_tournament_info_table_cmd.ExecuteReaderAsync();
             }
             catch (Exception ex)

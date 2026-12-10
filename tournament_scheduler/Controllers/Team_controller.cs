@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using tournament_scheduler.Interfaces;
 using tournament_scheduler.Models.Requests;
+using tournament_scheduler.Services;
 
 namespace tournament_scheduler.Controllers
 {
@@ -31,13 +32,12 @@ namespace tournament_scheduler.Controllers
             }
         }
 
-        [HttpDelete]
-        [Route("{team_id}")]
-        public async Task<ObjectResult> deleteTeam([FromBody] Create_team_request create_team_request)
+        [HttpDelete("{team_id}")]
+        public async Task<ObjectResult> deleteTeam([FromRoute] int team_id)
         {
             try
             {
-                //await _team_services.createTeam(create_team_request);
+                await _team_services.DeleteTeam(team_id);
 
                 return StatusCode(200, "Team successfully deleted");
             }

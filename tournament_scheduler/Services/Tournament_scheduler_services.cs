@@ -42,12 +42,6 @@ namespace tournament_scheduler.Services
         }
 
         // This method is here because maybe in the future I need to manipulate the database data and I don't to do it in the API
-        public async Task DeleteTeam(int team_id)
-        {
-            await _db.DeleteTeam(team_id);
-        }
-
-        // This method is here because maybe in the future I need to manipulate the database data and I don't to do it in the API
         public async Task DeleteTournament(int tournament_id)
         {
             await _db.DeleteTournament(tournament_id);
