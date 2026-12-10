@@ -1,5 +1,5 @@
 # tournament_scheduler_backend, my final project in CS 565
-Backend part of a tournament scheduler. I am working on this project with Keita Bacon
+Backend part of a tournament scheduler. I am working on this project with Keita Bacon. Here is The FE repo, https://github.com/keitabacon/CS565_Final_Project_FE
 
 # How to start
 1. Clone the repo
