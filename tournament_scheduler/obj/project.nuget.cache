@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "VjUKxuy41kQ=",
+  "success": true,
+  "projectFilePath": "C:\\tournament_scheduler\\tournament_scheduler\\tournament_scheduler.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\ryzen\\.nuget\\packages\\dotenv.net\\4.2.0\\dotenv.net.4.2.0.nupkg.sha512",
+    "C:\\Users\\ryzen\\.nuget\\packages\\npgsql\\10.0.3\\npgsql.10.0.3.nupkg.sha512"
+  ],
+  "logs": []
+}

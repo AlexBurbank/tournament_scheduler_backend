@@ -1,0 +1,71 @@
+[
+  {
+    "ContainingType": "tournament_scheduler.Controllers.TournamentController",
+    "Method": "GetTournamentInfo",
+    "RelativePath": "tournament/{tournament_id}/info",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "tournament_id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "tournament_scheduler.Controllers.TournamentController",
+    "Method": "CreateSchedule",
+    "RelativePath": "tournament/{tournament_id}/schedule",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "tournament_id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "tournamentDetails",
+        "Type": "tournament_scheduler.Models.CreateTournamentRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "tournament_scheduler.Controllers.TournamentController",
+    "Method": "GetTournamentTeams",
+    "RelativePath": "tournament/{tournament_id}/teams",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "tournament_id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "tournament_scheduler.Controllers.TournamentController",
+    "Method": "GetVenues",
+    "RelativePath": "tournament/{tournament_id}/venues",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "tournament_id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  }
+]

@@ -1,0 +1,129 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\tournament_scheduler\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{ABDB2CFA-C359-9964-C440-96B1D319C0AC}|tournament_scheduler\\tournament_scheduler.csproj|c:\\tournament_scheduler\\tournament_scheduler\\services\\team_services.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{ABDB2CFA-C359-9964-C440-96B1D319C0AC}|tournament_scheduler\\tournament_scheduler.csproj|solutionrelative:tournament_scheduler\\services\\team_services.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{ABDB2CFA-C359-9964-C440-96B1D319C0AC}|tournament_scheduler\\tournament_scheduler.csproj|c:\\tournament_scheduler\\tournament_scheduler\\controllers\\tournament_controller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{ABDB2CFA-C359-9964-C440-96B1D319C0AC}|tournament_scheduler\\tournament_scheduler.csproj|solutionrelative:tournament_scheduler\\controllers\\tournament_controller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{ABDB2CFA-C359-9964-C440-96B1D319C0AC}|tournament_scheduler\\tournament_scheduler.csproj|c:\\tournament_scheduler\\tournament_scheduler\\controllers\\team_controller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{ABDB2CFA-C359-9964-C440-96B1D319C0AC}|tournament_scheduler\\tournament_scheduler.csproj|solutionrelative:tournament_scheduler\\controllers\\team_controller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{ABDB2CFA-C359-9964-C440-96B1D319C0AC}|tournament_scheduler\\tournament_scheduler.csproj|c:\\tournament_scheduler\\tournament_scheduler\\databaselayer\\db.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{ABDB2CFA-C359-9964-C440-96B1D319C0AC}|tournament_scheduler\\tournament_scheduler.csproj|solutionrelative:tournament_scheduler\\databaselayer\\db.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{ABDB2CFA-C359-9964-C440-96B1D319C0AC}|tournament_scheduler\\tournament_scheduler.csproj|c:\\tournament_scheduler\\tournament_scheduler\\services\\schedule_creation_services.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{ABDB2CFA-C359-9964-C440-96B1D319C0AC}|tournament_scheduler\\tournament_scheduler.csproj|solutionrelative:tournament_scheduler\\services\\schedule_creation_services.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{ABDB2CFA-C359-9964-C440-96B1D319C0AC}|tournament_scheduler\\tournament_scheduler.csproj|c:\\tournament_scheduler\\tournament_scheduler\\services\\tournament_scheduler_services.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{ABDB2CFA-C359-9964-C440-96B1D319C0AC}|tournament_scheduler\\tournament_scheduler.csproj|solutionrelative:tournament_scheduler\\services\\tournament_scheduler_services.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "Schedule_creation_services.cs",
+              "DocumentMoniker": "C:\\tournament_scheduler\\tournament_scheduler\\Services\\Schedule_creation_services.cs",
+              "RelativeDocumentMoniker": "tournament_scheduler\\Services\\Schedule_creation_services.cs",
+              "ToolTip": "C:\\tournament_scheduler\\tournament_scheduler\\Services\\Schedule_creation_services.cs",
+              "RelativeToolTip": "tournament_scheduler\\Services\\Schedule_creation_services.cs",
+              "ViewState": "AgIAAEoAAAAAAAAAAAAuwFkAAAAmAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-10T04:43:50.858Z",
+              "IsPinned": true,
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "team_services.cs",
+              "DocumentMoniker": "C:\\tournament_scheduler\\tournament_scheduler\\Services\\team_services.cs",
+              "RelativeDocumentMoniker": "tournament_scheduler\\Services\\team_services.cs",
+              "ToolTip": "C:\\tournament_scheduler\\tournament_scheduler\\Services\\team_services.cs",
+              "RelativeToolTip": "tournament_scheduler\\Services\\team_services.cs",
+              "ViewState": "AgIAAA8AAAAAAAAAAAAowB0AAAANAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-10T04:43:46.071Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Tournament_scheduler_services.cs",
+              "DocumentMoniker": "C:\\tournament_scheduler\\tournament_scheduler\\Services\\Tournament_scheduler_services.cs",
+              "RelativeDocumentMoniker": "tournament_scheduler\\Services\\Tournament_scheduler_services.cs",
+              "ToolTip": "C:\\tournament_scheduler\\tournament_scheduler\\Services\\Tournament_scheduler_services.cs",
+              "RelativeToolTip": "tournament_scheduler\\Services\\Tournament_scheduler_services.cs",
+              "ViewState": "AgIAACwAAAAAAAAAAAAuwDsAAABCAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-10T04:33:59.534Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Tournament_controller.cs",
+              "DocumentMoniker": "C:\\tournament_scheduler\\tournament_scheduler\\Controllers\\Tournament_controller.cs",
+              "RelativeDocumentMoniker": "tournament_scheduler\\Controllers\\Tournament_controller.cs",
+              "ToolTip": "C:\\tournament_scheduler\\tournament_scheduler\\Controllers\\Tournament_controller.cs",
+              "RelativeToolTip": "tournament_scheduler\\Controllers\\Tournament_controller.cs",
+              "ViewState": "AgIAABoAAAAAAAAAAAAwwCEAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-10T04:26:41.199Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Team_controller.cs",
+              "DocumentMoniker": "C:\\tournament_scheduler\\tournament_scheduler\\Controllers\\Team_controller.cs",
+              "RelativeDocumentMoniker": "tournament_scheduler\\Controllers\\Team_controller.cs",
+              "ToolTip": "C:\\tournament_scheduler\\tournament_scheduler\\Controllers\\Team_controller.cs",
+              "RelativeToolTip": "tournament_scheduler\\Controllers\\Team_controller.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-09T17:44:07.209Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Db.cs",
+              "DocumentMoniker": "C:\\tournament_scheduler\\tournament_scheduler\\DatabaseLayer\\Db.cs",
+              "RelativeDocumentMoniker": "tournament_scheduler\\DatabaseLayer\\Db.cs",
+              "ToolTip": "C:\\tournament_scheduler\\tournament_scheduler\\DatabaseLayer\\Db.cs",
+              "RelativeToolTip": "tournament_scheduler\\DatabaseLayer\\Db.cs",
+              "ViewState": "AgIAAAcAAAAAAAAAAAAAAA8AAAAaAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-09T07:18:20.156Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
