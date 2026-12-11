@@ -3,5 +3,8 @@ Backend part of a tournament scheduler. I am working on this project with Keita 
 
 # How to start
 1. Clone the repo
-2. If using standard Visual studio, you need to start this project with the "http" configuration selected
-3. A command prompt session will appear with a localhost URL. That is the URL to put in the browser.
+2. Create a postgres database with the sql commands in the .sql file
+3. create a .env file off of the root of the tournament_scheduler project with the following format
+  ConnectionString=Host=localhost;Port=5432;Database=tournament;Username=postgres;Password=<password>
+4. If using standard Visual studio, you need to start this project with the "http" configuration selected
+5. A command prompt session will appear with a localhost URL. That is the URL to put in the browser.
