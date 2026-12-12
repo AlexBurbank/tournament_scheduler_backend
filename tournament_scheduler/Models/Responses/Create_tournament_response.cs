@@ -10,13 +10,13 @@ namespace tournament_scheduler.Models.Responses
             message = string.Empty;
             selected_team_count = 0;
             match_count = 0;
-            matches = new List<match>();
+            matches = new List<Game>();
         }
 
         public int tournament_id { get; set; }
         public string message { get; set; }
         public int selected_team_count { get; set; }
         public int match_count { get; set; }
-        public List<match> matches { get; set; }
+        public List<Game> matches { get; set; }
     }
 }
